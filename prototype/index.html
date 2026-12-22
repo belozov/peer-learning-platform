@@ -125,8 +125,12 @@
         </div>
 
         <div class="eligibility-note">
-          <span style="color:var(--success); font-weight:700;">✓ Invariant #11:</span> Both sort views use identical eligibility filters (channel membership, open status, future date, language, no blocking, no collisions).
+          <span style="color:var(--success); font-weight:700;">✓ Invariant #11:</span> Both sort views use identical strict eligibility filters (channel membership, self-exclusion, open status, future date, language match, full availability coverage, no blocking, no bilateral booking collisions).
         </div>
+      </div>
+
+      <div id="my-listings-management" style="margin-bottom: 16px;">
+        <!-- Separate author management view for viewer's own listings (excluded from candidate feed) -->
       </div>
 
       <div id="listing-feed-grid" class="listing-grid">

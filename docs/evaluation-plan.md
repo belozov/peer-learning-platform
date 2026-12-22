@@ -54,18 +54,23 @@ The evaluation addresses three specific research questions grounded in the liter
 
 ## 4. Evaluation Dataset & Candidate Pool
 
-To ensure reproducible, controlled comparisons, all experimental tasks are executed against a standardized **pre-seeded dataset of 20 study listings**:
+To ensure reproducible, controlled comparisons, all experimental tasks are executed in an **isolated evaluation environment** seeded with a **standardized dataset of 20 candidate study listings** (10 eligible candidate listings in Scenario A and 10 eligible candidate listings in Scenario B), alongside prepared scheduled and completed sessions for check-in and outcome confirmation tasks:
 
-- **Subject Communities**: Software Engineering (`Algorithms`, `Web Development`) and Mathematics (`Calculus`).
+- **Subject Communities**: Software Engineering (`#algorithms-and-ds` for Scenario A; `#web-engineering` for Scenario B).
 - **Controlled Listing Attributes**:
-  - Structured duration: 30, 45, or 60 minutes.
-  - Spoken languages: English, Kazakh, Russian.
+  - Structured duration: 30, 45, or 60 minutes (with 45 minutes designated as the target task duration).
+  - Spoken languages: the prototype supports English (`en`), Kazakh (`kk`), and Russian (`ru`). All 20 standardized listings use English, and the assigned participant profile declares English. The candidates satisfy strict eligibility for the assigned profile, including channel membership, self-exclusion, full dated availability coverage, and zero bilateral booking collisions.
   - Knowledge levels: Beginner, Intermediate, Advanced.
-  - Explicit start windows: Dated UTC intervals within the experimental test period.
-- **Controlled Compatibility Gradient**: Candidate listings are specifically authored to span the full spectrum of compatibility scores:
-  - High compatibility ($S \ge 80.0 / 100$): Exact topic overlap ($T=1.0$), identical goal ($G=1.0$), identical or adjacent level ($L \ge 0.5$).
-  - Moderate compatibility ($50.0 \le S < 80.0 / 100$): Partial topic overlap ($T \approx 0.33\text{--}0.50$), different goal ($G=0.0$), adjacent level ($L=0.5$).
-  - Low compatibility ($S < 50.0 / 100$): Minimal topic overlap ($T \le 0.20$), conflicting goal ($G=0.0$), distant level ($L=0.0$).
+  - Explicit start windows: Dated UTC half-open intervals `[starts_at, ends_at)` completely covered by the assigned participant profile's availability slots.
+- **Controlled Compatibility Gradient (Calculated Against the Assigned Scenario Profile)**: Because compatibility scores are viewer-relative, every seeded listing's band is calculated explicitly against the assigned learner profile (`Score = 100 * (0.40T + 0.35G + 0.25L)`):
+  - High compatibility ($S \ge 80.0 / 100$): Exact topic overlap ($T=1.0$), shared goal ($G=1.0$), identical or adjacent level ($L \ge 0.5$), e.g., $40(1.0) + 35(1.0) + 25(1.0) = 100.0 / 100$ or $40(1.0) + 35(1.0) + 25(0.5) = 87.5 / 100$.
+  - Moderate compatibility ($50.0 \le S < 80.0 / 100$): Partial topic overlap ($T = 0.50$), shared goal ($G=1.0$), and adjacent level ($L=0.5$), yielding $40(0.50) + 35(1.0) + 25(0.5) = 67.5 / 100$ (or $T = 1/3, G = 1.0, L = 0.5 \to 60.8 / 100$; or $T = 1.0, G = 0.0, L = 1.0 \to 65.0 / 100$).
+  - Low compatibility ($S < 50.0 / 100$): Conflicting study goal ($G=0.0$) with partial or minimal topic overlap, e.g., $T = 0.50, G = 0.0, L = 0.5 \to 32.5 / 100$, or $T \le 0.20, G = 0.0, L = 0.0 \to \le 8.0 / 100$.
+- **Balanced Chronological Timestamp Arrangements (`early`, `middle`, `late`)**: Placing valid choices exclusively at the bottom of the newest-first feed (positions 9 and 10) would test only the case where suitable listings are older than all distractors. To provide an unbiased comparison across chronological positions while keeping the **exact same 10 candidate listings and compatibility scores** (where valid 45-minute targets rank at positions **1 and 4** under Compatibility sorting), three `created_at` timestamp arrangements are prepared and assigned evenly across counterbalanced participant cohorts:
+  - **`early` arrangement**: Valid 45-minute choices appear near the top of the newest-first feed at positions **2 and 3**.
+  - **`middle` arrangement**: Valid 45-minute choices appear near the center of the newest-first feed at positions **5 and 6**.
+  - **`late` arrangement**: Valid 45-minute choices appear near the end of the newest-first feed at positions **9 and 10**.
+  In all three arrangements, Compatibility and Chronological feeds display the **exact same 10 eligible listing IDs** in **different orders** (mean newest-first valid rank = $5.83$ vs. uniform expectation $5.50$).
 
 ---
 
@@ -88,16 +93,16 @@ The study employs a **within-subjects ($2 \times 1$) counterbalanced factorial d
 ```
 
 ### Condition A: Baseline (Strict Chronological Ordering)
-- **Candidate Pool**: The full pre-seeded dataset filtered by hard eligibility constraints.
+- **Candidate Pool**: The scenario's 10 eligible partner listings filtered by all seven hard eligibility constraints (channel membership, open future status, self-exclusion, no blocks, spoken language match, full dated availability coverage, and no bilateral booking collisions).
 - **Ordering**: Strict chronological order: `created_at DESC, id ASC`.
-- **Score Presentation**: No compatibility badges or match explanations are shown.
+- **Card & Score Presentation**: Identical card metadata, compatibility badges (`Score: X.Y / 100`), and factor explanations ($T, G, L$) as Condition B.
 
-### Condition B: Proposed System (Multi-Attribute Compatibility Ranking)
-- **Candidate Pool**: The **identical candidate pool** filtered by the **exact same hard eligibility constraints** (Invariant #11).
-- **Ordering**: Unrounded compatibility score descending, followed by earliest scheduled start, then ID: `compatibility_score DESC, starts_at ASC, id ASC`.
-- **Score Presentation**: Clear badge displayed as `Score: X.Y / 100` with an interactive breakdown dialog detailing $T$, $G$, and $L$ components (FR-07).
+### Condition B: Experimental (Multi-Attribute Compatibility Ranking)
+- **Candidate Pool**: The **identical candidate pool** filtered by the **exact same seven hard eligibility constraints** (Invariant #11).
+- **Ordering**: Unrounded compatibility score descending, followed by earliest scheduled start, then listing ID: `compatibility_score DESC, starts_at ASC, id ASC`.
+- **Card & Score Presentation**: Identical card metadata, compatibility badges (`Score: X.Y / 100`), and factor explanations ($T, G, L$) as Condition A (FR-07).
 
-> **Critical Methodological Invariant (#11)**: Candidate eligibility filters (channel membership, date interval overlap, language match, and absence of user blocks) are **strictly identical** in both conditions. The experimental manipulation isolates the ordering algorithm and score transparency, preventing filtering bias.
+> **Critical Methodological Invariant (#11)**: Candidate eligibility filters, badges, and explanations are **strictly identical** in both conditions; the viewer's own listings are kept in a separate author management section outside the candidate feed. Changing **only the sorting rule** directly isolates the effect of multi-attribute ranking order in RQ1 (aligned with `docs/compatibility-rules.md` §2.2).
 
 ---
 
@@ -106,23 +111,24 @@ The study employs a **within-subjects ($2 \times 1$) counterbalanced factorial d
 Participants execute four standardized tasks reflecting the complete peer learning journey:
 
 1. **Task 1: Partner Discovery & Selection (Primary Evaluated Task)**
-   - *Prompt*: *"You are preparing for an upcoming Algorithms exam focusing specifically on Dynamic Programming and Graph Search. Find and select the study listing that best matches your topic focus, knowledge level (Intermediate), and 45-minute study window."*
-   - *Execution*: Participant opens the channel feed, evaluates available listings, and submits a response to their chosen candidate.
-   - *Logged Metrics*: Time-to-selection ($T_{\text{select}}$), selected listing ID, number of listing cards inspected.
+   - *Scenario A Prompt (`#algorithms-and-ds`)*: *"Your study goal is **Exam Prep** (`exam_prep`) for an upcoming Algorithms assessment focusing on **Dynamic Programming** and **Graphs**, and your current level is **Intermediate**. Find and select a valid **45-minute** study listing that matches your study goal, covers at least half of your topic focus, and is within one knowledge level of yours."*
+   - *Scenario B Prompt (`#web-engineering`)*: *"Your study goal is **Code Review** (`code_review`) focusing on **TypeScript** and **React**, and your current level is **Intermediate**. Find and select a valid **45-minute** study listing that matches your study goal, covers at least half of your topic focus, and is within one knowledge level of yours."*
+   - *Execution*: Participant opens the assigned channel candidate feed, evaluates the 10 eligible listings, and clicks **"Respond to Listing"** on their chosen candidate.
+   - *Logged Metrics*: Real monotonic elapsed selection time ($T_{\text{select}}$, measured via `performance.now()` from feed render to first `"Respond to Listing"` click), participant code, scenario ID, assigned condition, eligible/displayed listing IDs, selected listing ID, and pre-registered valid-choice classification ($V_{\text{select}}$).
 
 2. **Task 2: Listing Creation & Constraint Specification**
-   - *Prompt*: *"Create a new study listing for a 60-minute review session on Calculus derivatives starting tomorrow at 15:00 UTC."*
-   - *Execution*: Participant completes the listing creation form with required title, tags, explicit author level, language, and duration.
-   - *Logged Metrics*: Input validation errors encountered, form completion time.
+   - *Prompt*: *"Create a new study listing for a 60-minute review session starting tomorrow at 15:00 UTC with required topic tags, knowledge level, study goal, and spoken language."*
+   - *Execution*: Participant completes the listing creation form and verifies that their newly authored listing appears in the separate author management section rather than polluting their own partner candidate feed.
+   - *Logged Metrics*: Input validation errors encountered, form completion success.
 
-3. **Task 3: Scheduled Session Check-in & Simulation**
-   - *Prompt*: *"Your listing has been accepted. Advance the demo clock to the scheduled start time and check in to initiate the active study session."*
-   - *Execution*: Participant uses demo controls to advance the clock and verifies the state transition from `scheduled` to `active`.
-   - *Logged Metrics*: Successful state transition, elapsed seconds to check in.
+3. **Task 3: Prepared Scheduled Session Check-In**
+   - *Prompt*: *"Open your prepared scheduled session whose start window is currently open and check in to transition the session into the active study state."*
+   - *Execution*: In the technical pilot, the facilitator prepares the scheduled session in the isolated client-side prototype and sets `demoClock` before presenting the task. The main study is planned for Working-V1 after the backend is implemented.
+   - *Logged Metrics*: Successful state transition from `scheduled` to `active`, elapsed check-in time.
 
 4. **Task 4: Collaborative Outcome Editing & Mutual Confirmation**
-   - *Prompt*: *"Your study session has ended. Review the outcome summary, make a brief note regarding the problem solved, and approve the final version alongside your partner."*
-   - *Execution*: Participant edits the draft outcome text, observes the version increment ($v \to v+1$), and completes mutual approval.
+   - *Prompt*: *"Open your prepared completed session, review the partner's v1 outcome summary, and either confirm v1 or update the summary and complete mutual version approval."*
+   - *Execution*: Participant inspects versioned outcome state on the prepared completed session and completes version-safe confirmation.
    - *Logged Metrics*: Successful outcome confirmation without unhandled 409 conflict errors.
 
 ---
@@ -131,20 +137,27 @@ Participants execute four standardized tasks reflecting the complete peer learni
 
 | Measure | Metric Type | Operational Definition / Calculation | Addressed RQ |
 | :--- | :--- | :--- | :-: |
-| **Selection Validity Rate ($V_{\text{select}}$)** | Quantitative Objective | Percentage of selected listings that satisfy all scenario constraints: topic overlap $T \ge 0.50$, skill differential $|L_A - L_B| \le 1$, and duration match. | **RQ1** |
-| **Time to Selection ($T_{\text{select}}$)** | Quantitative Objective | Duration in seconds from initial feed rendering to clicking "Respond to Listing". | **RQ1** |
-| **Inspected Cards Count ($C_{\text{inspect}}$)** | Quantitative Objective | Total number of listing cards clicked or expanded prior to making a final selection. | **RQ1** |
-| **Explanation Comprehension Score ($C_{\text{score}}$)** | Quantitative Objective | Score out of 3 on an objective multiple-choice test: (1) calculating a 3-part score, (2) interpreting why a score is partial, and (3) identifying missing-preference fallback. | **RQ2** |
-| **Perceived Transparency Rating** | Quantitative Subjective | 7-point Likert item: *"I understood why each study candidate was recommended to me"* (1 = Strongly Disagree, 7 = Strongly Agree). | **RQ2** |
-| **System Usability Scale (SUS)** | Quantitative Standardized | Standard 10-item Likert questionnaire (Brooke, 1996) converted to standard 0–100 scale. | **RQ3** |
+| **Selection Validity Rate ($V_{\text{select}}$)** | Quantitative Objective | Count and percentage of selected listings in each condition satisfying **all four pre-registered criteria**: exact study goal match ($G = 1.0$), topic overlap $T \ge 0.50$, skill differential $|L_{\text{viewer}} - L_{\text{listing}}| \le 1$ ($L \ge 0.50$), and exact 45-minute session duration. | **RQ1** |
+| **Time to Selection ($T_{\text{select}}$)** | Quantitative Objective | Real elapsed duration in seconds measured via a monotonic high-resolution timer (`performance.now()`) from initial candidate feed render to the first `"Respond to Listing"` click (never derived from simulated demo clocks). | **RQ1** |
+| **Inspected Cards Count ($C_{\text{inspect}}$)** | Quantitative, observer-recorded | An observer manually counts listing-card clicks or expansions before the first selection. This count is recorded separately from the prototype telemetry. | **RQ1** |
+| **Explanation Comprehension Score ($C_{\text{score}}$)** | Quantitative Objective | Single post-study score out of 3 per participant (administered once in Phase 6 after both blocks): (1) identifying the primary factor in a 3-part score, (2) interpreting why a score is partial, and (3) identifying missing-preference chronological fallback. | **RQ2** |
+| **Perceived Transparency Rating** | Quantitative Subjective | 7-point Likert item: *"I understood why each study candidate received its compatibility score"* (1 = Strongly Disagree, 7 = Strongly Agree). | **RQ2** |
+| **System Usability Scale (SUS)** | Quantitative Standardized | Single post-study overall usability score per participant (administered once in Phase 6 after both blocks; Brooke, 1996, 0–100 scale; evaluates overall system usability rather than comparing SUS between feeds). | **RQ3** |
 | **Task Completion Rate ($R_{\text{complete}}$)** | Quantitative Objective | Percentage of participants successfully executing Tasks 1–4 without critical fatal errors. | **RQ3** |
 | **Qualitative Feedback / Friction Log** | Qualitative Semistructured | Thematic analysis of post-task verbal responses regarding confusing UI states, trust, and perceived fairness. | **RQ1–RQ3** |
 
 ---
 
-## 8. Step-by-Step Experimental Procedure
+## 8. Pre-Recruitment Pilot & Step-by-Step Experimental Procedure
 
-The full experimental session is structured into six sequential phases totaling approximately 55 minutes per participant:
+Before recruiting main-study participants, a **technical pilot run** will verify four invariants in the in-memory client-side prototype (`prototype/app.js`). The pilot uses `exportStudyTelemetry(participant_code)` to inspect both task blocks. The same checks are planned for Working-V1 after the backend is implemented.
+
+1. Both conditions export identical eligible listing ID sets for each scenario across all three chronological placements (`early`, `middle`, and `late`). The displayed order differs.
+2. An active timed trial locks the sort mode, channel, persona, preferences, and exploratory browsing. Selections outside the displayed candidate set are rejected. The monotonic timer (`performance.now()`) starts when the assigned feed becomes visible.
+3. Switching scenarios retains the in-memory records from both blocks. `exportStudyTelemetry(participant_code)` yields two records with distinct scenario IDs per participant.
+4. Prepared sessions enforce both participants' check-in within the 10-minute `no_show` window and reset between participants.
+
+Each main-study participant session is structured into six sequential phases totaling approximately 55 minutes:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -189,15 +202,15 @@ The full experimental session is structured into six sequential phases totaling 
 
 ## 9. Threats to Validity & Methodological Limitations
 
-1. **Construct Validity (Accounted Participation vs. Subject Mastery)**:
-   - *Limitation*: The system measures accounted presence duration and self-reported mutual outcomes; it does not administer standardized subject pre- and post-tests.
-   - *Mitigation*: The project explicitly frames its scope around **interaction coordination, discovery efficiency, and usability**, rather than claiming direct cognitive pedagogy.
+1. **Construct Validity (Recorded Session Duration vs. Attention or Mastery)**:
+   - *Limitation*: The server timer records session duration (including any permitted reconnection grace period up to 60 seconds) alongside self-reported mutual outcomes; it cannot verify sustained cognitive attention or administer longitudinal subject pre- and post-tests.
+   - *Mitigation*: The project explicitly frames its scope around **partner coordination, discovery efficiency, and workflow usability**, without claiming verified attention or academic grade gains.
 2. **Internal Validity (Order & Carryover Effects)**:
    - *Limitation*: Participants may perform faster in the second block due to interface familiarity.
-   - *Mitigation*: Systematic $A \to B$ vs. $B \to A$ counterbalancing across cohorts, paired with distinct subject scenarios for each block.
+   - *Mitigation*: Systematic $A \to B$ vs. $B \to A$ counterbalancing across cohorts, paired with distinct subject scenarios (`#algorithms-and-ds` vs. `#web-engineering`) and identical card badges/explanations so only sort order varies.
 3. **External Validity (Sample Generalizability)**:
-   - *Limitation*: A convenience sample of 10–20 university students cannot represent all global self-directed learners across disparate ages and domains.
-   - *Mitigation*: Findings are explicitly reported as an exploratory preliminary evaluation of a software engineering prototype, avoiding sweeping sociological generalizations.
-4. **Ecological Validity (Simulated In-Memory Prototype)**:
-   - *Limitation*: The prototype operates client-side with simulated demo clock advancement and fictional personas rather than unconstrained weeks-long peer interactions.
-   - *Mitigation*: Tasks are strictly scripted to test verifiable workflow transitions under controlled benchmark conditions.
+   - *Limitation*: A convenience sample of 10–20 adult learners cannot represent all global self-directed learners across disparate ages and domains.
+   - *Mitigation*: Findings are explicitly reported as an exploratory evaluation of a software engineering platform, avoiding sweeping sociological generalizations.
+4. **Ecological Validity (Isolated Seeded Evaluation Environment)**:
+   - *Limitation*: The current technical-pilot environment is an isolated, in-memory client-side prototype with `demoClock`, 20 standardized listings, and prepared session fixtures. The main study is planned for Working-V1 after backend implementation. Both settings use scripted tasks and a fixed candidate pool.
+   - *Mitigation*: Scripted scenarios isolate partner selection validity and selection speed without confounding availability noise, and this limitation is discussed explicitly in the thesis evaluation chapter.
