@@ -31,7 +31,10 @@
       selectedCommunity: 'comm-se',
       selectedChannel: 'chan-algo',
       feedSort: 'compatibility', // 'compatibility' | 'chronological'
+      broaderBrowsing: false,
       activeSessionId: null,
+      activeStudyTrial: null,
+      studyTelemetry: [],
 
       users: {
         'u-alice': {
@@ -42,6 +45,10 @@
           knowledge_level: 'intermediate',
           topic_tags: ['algorithms', 'graphs', 'python'],
           languages: ['en', 'ru'],
+          availability: [
+            { starts_at: '2026-10-25T13:00:00Z', ends_at: '2026-10-25T18:00:00Z' },
+            { starts_at: '2026-10-26T17:00:00Z', ends_at: '2026-10-26T20:00:00Z' }
+          ],
           study_goal: 'concept_mastery',
           timezone: 'Asia/Almaty',
           used_seconds_today: 1800, // 30 min used, 9,000s remaining
@@ -56,6 +63,9 @@
           knowledge_level: 'intermediate',
           topic_tags: ['algorithms', 'graphs', 'dynamic-programming'],
           languages: ['en'],
+          availability: [
+            { starts_at: '2026-10-25T13:00:00Z', ends_at: '2026-10-25T18:00:00Z' }
+          ],
           study_goal: 'concept_mastery',
           timezone: 'Asia/Almaty',
           used_seconds_today: 3600, // 60 min used, 7,200s remaining
@@ -70,6 +80,9 @@
           knowledge_level: 'advanced',
           topic_tags: ['system-design', 'distributed-systems', 'go'],
           languages: ['en', 'kk'],
+          availability: [
+            { starts_at: '2026-10-26T17:00:00Z', ends_at: '2026-10-26T21:00:00Z' }
+          ],
           study_goal: 'code_review',
           timezone: 'Asia/Almaty',
           used_seconds_today: 0,
@@ -84,6 +97,9 @@
           knowledge_level: 'beginner',
           topic_tags: ['python'],
           languages: ['en'],
+          availability: [
+            { starts_at: '2026-10-25T13:00:00Z', ends_at: '2026-10-25T18:00:00Z' }
+          ],
           study_goal: 'exam_prep',
           timezone: 'Asia/Almaty',
           used_seconds_today: 0,
@@ -98,6 +114,9 @@
           knowledge_level: null, // Missing preferences for fallback demonstration
           topic_tags: [],
           languages: ['en'],
+          availability: [
+            { starts_at: '2026-10-25T13:00:00Z', ends_at: '2026-10-25T18:00:00Z' }
+          ],
           study_goal: null,
           timezone: 'Asia/Almaty',
           used_seconds_today: 0,
@@ -112,6 +131,9 @@
           knowledge_level: 'advanced',
           topic_tags: ['platform-admin'],
           languages: ['en', 'kk', 'ru'],
+          availability: [
+            { starts_at: '2026-10-25T00:00:00Z', ends_at: '2026-10-27T00:00:00Z' }
+          ],
           study_goal: 'code_review',
           timezone: 'Asia/Almaty',
           used_seconds_today: 0,
@@ -255,7 +277,9 @@
     };
   }
 
+  const persistentStudyTelemetry = [];
   const store = createInitialState();
+  store.studyTelemetry = persistentStudyTelemetry;
 
   // Active Session Live Timer State
   let liveSessionTimer = null;
@@ -356,22 +380,81 @@
     };
   }
 
+  function areUsersBlocked(userIdA, userIdB) {
+    if (!userIdA || !userIdB) return false;
+    return store.userBlocks.some(b =>
+      (b.blocker_id === userIdA && b.blocked_id === userIdB) ||
+      (b.blocker_id === userIdB && b.blocked_id === userIdA)
+    );
+  }
+
+  function isTimedTrialActive() {
+    return Boolean(
+      store.activeStudyTrial &&
+      !store.activeStudyTrial.completed &&
+      !store.activeStudyTrial.invalidated
+    );
+  }
+
   /**
-   * Filter eligible listings enforcing confirmed constraints:
-   * - Must match channel
-   * - Channel membership required
-   * - Must be open
-   * - Communication language must match
-   * - Scheduled start in the future relative to demoClock
-   * - Not authored by blocked user
-   * - No overlapping session booking for viewer
+   * Checks whether [lStartMs, lEndMs) is completely covered by the union of
+   * explicit dated half-open availability intervals [starts_at, ends_at).
+   * Adjacent or overlapping viewer slots are merged logically (Invariant #7 & #9).
    */
-  function filterEligibleListings(listings, viewerId, channelId) {
+  function isIntervalCoveredByAvailability(lStartMs, lEndMs, availabilitySlots) {
+    if (!Array.isArray(availabilitySlots) || availabilitySlots.length === 0) return false;
+    if (isNaN(lStartMs) || isNaN(lEndMs) || lEndMs <= lStartMs) return false;
+
+    const parsed = availabilitySlots
+      .map(slot => ({
+        start: new Date(slot.starts_at).getTime(),
+        end: new Date(slot.ends_at).getTime()
+      }))
+      .filter(s => !isNaN(s.start) && !isNaN(s.end) && s.end > s.start)
+      .sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
+
+    if (parsed.length === 0) return false;
+
+    const merged = [Object.assign({}, parsed[0])];
+    for (let i = 1; i < parsed.length; i++) {
+      const last = merged[merged.length - 1];
+      if (parsed[i].start <= last.end) {
+        last.end = Math.max(last.end, parsed[i].end);
+      } else {
+        merged.push(Object.assign({}, parsed[i]));
+      }
+    }
+
+    return merged.some(m => m.start <= lStartMs && m.end >= lEndMs);
+  }
+
+  /**
+   * Exploratory browsing relaxes only language and availability.
+   * Strict matching enforces all 7 eligibility invariants
+   * (docs/compatibility-rules.md Section 2.1):
+   * 1. Channel membership required
+   * 2. Listing in channel, status === 'open', and future start relative to demoClock
+   * 3. Self-exclusion (viewer_id !== author_id; own listings managed separately)
+   * 4. Neither learner has blocked the other
+   * 5. Strict language match (non-empty viewer languages must include listing language)
+   * 6. Full dated availability coverage [starts_at, ends_at) <= union(viewer.availability)
+   * 7. Bilateral schedule collision guard: neither viewer nor author has an overlapping
+   *    scheduled or active booking (half-open [start, end), adjacent bookings allowed)
+   */
+  function filterEligibleListings(listings, viewerId, channelId, { relaxPreferences = false } = {}) {
     const viewer = store.users[viewerId];
     if (!viewer) return [];
 
-    // Channel membership gate: if viewer is not a member, return empty
+    // 1. Channel membership gate
     if (!isChannelMember(channelId, viewerId)) {
+      return [];
+    }
+
+    // 5 & 6. Strict pre-check: spoken language and dated availability are mandatory for strict matching
+    if (!relaxPreferences && (
+      !Array.isArray(viewer.languages) || viewer.languages.length === 0 ||
+      !Array.isArray(viewer.availability) || viewer.availability.length === 0
+    )) {
       return [];
     }
 
@@ -381,27 +464,36 @@
       if (l.channel_id !== channelId) return false;
       if (l.status !== 'open') return false;
 
-      // Future start relative to demo clock
+      // 3. Self-exclusion: own listings are shown in separate author management view
+      if (l.author_id === viewerId) return false;
+
+      // 2. Future start relative to demo clock & valid interval
       const lStart = new Date(l.starts_at).getTime();
       const lEnd = new Date(l.ends_at).getTime();
+      if (isNaN(lStart) || isNaN(lEnd) || lEnd <= lStart) return false;
       if (lStart <= currentDemoTime) return false;
 
-      // Language match: viewer must support listing language
-      if (l.language && viewer.languages && !viewer.languages.includes(l.language)) {
+      // 5. Strict language match
+      if (!relaxPreferences && (!l.language || !viewer.languages.includes(l.language))) {
         return false;
       }
 
-      // Blocking check (Invariant #18)
-      const isBlocked = store.userBlocks.some(b =>
-        (b.blocker_id === viewerId && b.blocked_id === l.author_id) ||
-        (b.blocker_id === l.author_id && b.blocked_id === viewerId)
-      );
-      if (isBlocked) return false;
+      // 6. Full dated availability coverage
+      if (!relaxPreferences && !isIntervalCoveredByAvailability(lStart, lEnd, viewer.availability)) {
+        return false;
+      }
 
-      // Overlapping session booking check (Invariant #6 & #7)
+      // 4. Blocking check (Invariant #18)
+      if (areUsersBlocked(viewerId, l.author_id)) return false;
+
+      // 7. Bilateral overlapping session booking check (Invariants #6 & #7)
+      // Excludes if EITHER viewer OR listing author has an overlapping scheduled/active session.
+      // Half-open [start, end) allows adjacent back-to-back sessions (lStart === sEnd or lEnd === sStart).
       const hasConflict = store.studySessions.some(s => {
         if (s.status !== 'scheduled' && s.status !== 'active') return false;
-        if (s.user_a_id !== viewerId && s.user_b_id !== viewerId) return false;
+        const involvesViewer = (s.user_a_id === viewerId || s.user_b_id === viewerId);
+        const involvesAuthor = (s.user_a_id === l.author_id || s.user_b_id === l.author_id);
+        if (!involvesViewer && !involvesAuthor) return false;
         const sStart = new Date(s.starts_at).getTime();
         const sEnd = new Date(s.ends_at).getTime();
         return (lStart < sEnd && lEnd > sStart);
@@ -410,6 +502,436 @@
 
       return true;
     });
+  }
+
+  /**
+   * Returns the scored and ordered candidate feed for a viewer and channel.
+   * Both 'compatibility' and 'chronological' modes operate on the exact same
+   * eligible candidate pool and carry the same compatibility scores/explanations;
+   * only the sort ordering rule changes (Invariant #11 & RQ1 isolation).
+   */
+  function getCandidateFeed(viewerId, channelId, requestedSortMode) {
+    const viewer = store.users[viewerId];
+    if (!viewer) return { activeSortMode: 'chronological', hasPreferences: false, items: [] };
+
+    const eligibleListings = filterEligibleListings(store.studyListings, viewerId, channelId);
+    const items = eligibleListings.map(l => ({
+      listing: l,
+      compat: calculateCompatibility(viewer, l)
+    }));
+
+    const hasPreferences = Boolean(
+      viewer.topic_tags && viewer.topic_tags.length > 0 && viewer.knowledge_level && viewer.study_goal
+    );
+    const mode = requestedSortMode || store.feedSort;
+    const activeSortMode = (hasPreferences && mode === 'compatibility') ? 'compatibility' : 'chronological';
+
+    if (activeSortMode === 'compatibility') {
+      items.sort((a, b) => {
+        const sA = a.compat.eligibleForScoring ? a.compat.unroundedScore : -1;
+        const sB = b.compat.eligibleForScoring ? b.compat.unroundedScore : -1;
+        if (sB !== sA) return sB - sA; // Unrounded score DESC
+        const tA = new Date(a.listing.starts_at).getTime();
+        const tB = new Date(b.listing.starts_at).getTime();
+        if (tA !== tB) return tA - tB; // Earliest scheduled start ASC
+        return a.listing.id.localeCompare(b.listing.id); // Listing ID ASC
+      });
+    } else {
+      items.sort((a, b) => {
+        const tA = new Date(a.listing.created_at).getTime();
+        const tB = new Date(b.listing.created_at).getTime();
+        if (tB !== tA) return tB - tA; // created_at DESC
+        return a.listing.id.localeCompare(b.listing.id); // Listing ID ASC
+      });
+    }
+
+    return { activeSortMode, hasPreferences, items };
+  }
+
+  // --- MONOTONIC SELECTION TIMER & CONTROLLED EVALUATION STUDY SUPPORT ---
+  function monotonicNowMs() {
+    if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+      return performance.now();
+    }
+    return Date.now();
+  }
+
+  /**
+   * Evaluates whether a selected listing satisfies all 4 objective scenario constraints
+   * (docs/evaluation-plan.md Sections 2, 6, and 7):
+   * 1. Exact study goal agreement (G === 1.0)
+   * 2. Topic tag Jaccard overlap T >= 0.50
+   * 3. Knowledge level difference <= 1 tier (L >= 0.50)
+   * 4. Exact requested session duration (default 45 minutes)
+   */
+  function isValidStudyChoice(viewer, listing, requiredDurationMinutes) {
+    const targetDuration = typeof requiredDurationMinutes === 'number' ? requiredDurationMinutes : 45;
+    if (!viewer || !listing) return false;
+    const compat = calculateCompatibility(viewer, listing);
+    if (!compat.eligibleForScoring) return false;
+    const durationMin = (new Date(listing.ends_at).getTime() - new Date(listing.starts_at).getTime()) / (1000 * 60);
+    return (
+      compat.G === 1.0 &&
+      compat.T >= 0.50 &&
+      compat.L >= 0.50 &&
+      Math.abs(durationMin - targetDuration) < 1e-6
+    );
+  }
+
+  function clearStudyTelemetry() {
+    persistentStudyTelemetry.length = 0;
+    store.studyTelemetry = persistentStudyTelemetry;
+    return persistentStudyTelemetry;
+  }
+
+  function exportStudyTelemetry(participantCode) {
+    const all = persistentStudyTelemetry.map(r => Object.assign({}, r));
+    if (!participantCode) return all;
+    return all.filter(r => r.participant_code === participantCode);
+  }
+
+  function startStudySelectionTrial(config) {
+    const participantCode = (config && config.participantCode) || 'P-01';
+    const scenarioId = (config && config.scenarioId) || 'scenario-algo-exam';
+    const condition = (config && config.condition) || 'compatibility';
+    const channelId = (config && config.channelId) || store.selectedChannel;
+    const viewerId = (config && config.viewerId) || store.currentUser;
+    const requiredDurationMinutes = (config && config.requiredDurationMinutes) || 45;
+
+    // Deactivate any previous trial before configuring the new trial environment
+    store.activeStudyTrial = null;
+    store.selectedChannel = channelId;
+    store.currentUser = viewerId;
+    store.feedSort = condition;
+    store.broaderBrowsing = false;
+
+    const feed = getCandidateFeed(viewerId, channelId, condition);
+    store.activeStudyTrial = {
+      participant_code: participantCode,
+      scenario_id: scenarioId,
+      assigned_condition: feed.activeSortMode,
+      channel_id: channelId,
+      viewer_id: viewerId,
+      required_duration_minutes: requiredDurationMinutes,
+      eligible_listing_ids: feed.items.map(i => i.listing.id).slice().sort(),
+      displayed_order_ids: feed.items.map(i => i.listing.id),
+      started_monotonic_ms: null,
+      completed: false,
+      invalidated: false
+    };
+
+    // If a DOM feed container exists, renderApp() will render the cards and stamp started_monotonic_ms
+    // right when the assigned feed becomes visible; otherwise stamp immediately after feed preparation.
+    if (typeof document !== 'undefined') {
+      renderApp();
+    }
+    if (store.activeStudyTrial && store.activeStudyTrial.started_monotonic_ms === null) {
+      store.activeStudyTrial.started_monotonic_ms = monotonicNowMs();
+    }
+    return store.activeStudyTrial;
+  }
+
+  function recordStudySelection(listingId) {
+    if (!isTimedTrialActive()) return null;
+    const endedMs = monotonicNowMs();
+    const trial = store.activeStudyTrial;
+
+    // Verify that the currently visible feed state matches the assigned trial state & displayed order
+    const liveFeed = getCandidateFeed(store.currentUser, store.selectedChannel, store.feedSort);
+    const liveOrderIds = liveFeed.items.map(i => i.listing.id);
+    const stateMismatch = (
+      store.currentUser !== trial.viewer_id ||
+      store.selectedChannel !== trial.channel_id ||
+      store.broaderBrowsing ||
+      liveFeed.activeSortMode !== trial.assigned_condition ||
+      liveOrderIds.join(',') !== trial.displayed_order_ids.join(',')
+    );
+
+    if (stateMismatch) {
+      trial.invalidated = true;
+      startStudySelectionTrial({
+        participantCode: trial.participant_code,
+        scenarioId: trial.scenario_id,
+        condition: trial.assigned_condition,
+        channelId: trial.channel_id,
+        viewerId: trial.viewer_id,
+        requiredDurationMinutes: trial.required_duration_minutes
+      });
+      return {
+        success: false,
+        invalidated: true,
+        error: 'Displayed feed changed during timed trial; trial was invalidated and restarted.'
+      };
+    }
+
+    // Reject selections outside the displayed candidate ID set
+    if (!trial.displayed_order_ids.includes(listingId)) {
+      return {
+        success: false,
+        error: `Listing '${listingId}' is outside the displayed trial candidate set.`
+      };
+    }
+
+    const listing = store.studyListings.find(l => l.id === listingId);
+    const viewer = store.users[trial.viewer_id];
+    if (!listing || !viewer) return null;
+
+    const startRef = trial.started_monotonic_ms !== null ? trial.started_monotonic_ms : endedMs;
+    const elapsedMs = Math.max(0, endedMs - startRef);
+    const compat = calculateCompatibility(viewer, listing);
+    const valid = isValidStudyChoice(viewer, listing, trial.required_duration_minutes);
+
+    const record = {
+      success: true,
+      participant_code: trial.participant_code,
+      scenario_id: trial.scenario_id,
+      assigned_condition: trial.assigned_condition,
+      chrono_placement: store.studyChronoPlacement || 'middle',
+      channel_id: trial.channel_id,
+      eligible_listing_ids: trial.eligible_listing_ids.slice(),
+      displayed_order_ids: trial.displayed_order_ids.slice(),
+      selected_listing_id: listingId,
+      elapsed_ms: Number(elapsedMs.toFixed(2)),
+      elapsed_seconds: Number((elapsedMs / 1000).toFixed(3)),
+      compatibility_score: compat.unroundedScore !== null ? Number(compat.unroundedScore.toFixed(2)) : null,
+      is_valid_choice: valid,
+      recorded_at_wall_utc: new Date().toISOString()
+    };
+
+    trial.completed = true;
+    persistentStudyTelemetry.push(record);
+    store.studyTelemetry = persistentStudyTelemetry;
+    return record;
+  }
+
+  /**
+   * Loads an isolated 20-listing controlled study dataset across two balanced scenarios
+   * (10 eligible candidate listings in Scenario A #algorithms-and-ds and 10 in Scenario B #web-engineering)
+   * with configurable newest-first valid-option timestamp placement ('early' | 'middle' | 'late')
+   * while preserving completed participant telemetry across scenario switches.
+   */
+  function loadEvaluationStudyDataset(scenarioOrOptions) {
+    const opts = typeof scenarioOrOptions === 'object' && scenarioOrOptions !== null
+      ? scenarioOrOptions
+      : { scenario: scenarioOrOptions };
+
+    if (opts.resetTelemetry) {
+      clearStudyTelemetry();
+    }
+
+    const fresh = createInitialState();
+    Object.keys(store).forEach(k => { delete store[k]; });
+    Object.assign(store, fresh);
+    store.studyTelemetry = persistentStudyTelemetry;
+
+    store.demoClock = '2026-11-01T14:00:00Z';
+
+    const placement = ['early', 'middle', 'late'].includes(opts.chronoPlacement)
+      ? opts.chronoPlacement
+      : 'middle';
+    store.studyChronoPlacement = placement;
+
+    // Timestamp minute maps for the 10 scenario items (indices 0 & 1 are the 2 valid 45m targets; 2..9 are distractors):
+    // - 'early':  valid targets at newest-first positions 2 and 3  (createdMin: [58, 57], distractors: [59, 56, 55, 54, 53, 52, 51, 50])
+    // - 'middle': valid targets at newest-first positions 5 and 6  (createdMin: [55, 54], distractors: [59, 58, 57, 56, 53, 52, 51, 50])
+    // - 'late':   valid targets at newest-first positions 9 and 10 (createdMin: [10, 15], distractors: [59, 58, 57, 56, 55, 54, 53, 52])
+    const createdMinutesByPlacement = {
+      early:  [58, 57, 59, 56, 55, 54, 53, 52, 51, 50],
+      middle: [55, 54, 59, 58, 57, 56, 53, 52, 51, 50],
+      late:   [10, 15, 59, 58, 57, 56, 55, 54, 53, 52]
+    };
+    const mins = createdMinutesByPlacement[placement];
+
+    const studySlotWindow = [
+      { starts_at: '2026-11-02T10:00:00Z', ends_at: '2026-11-02T22:00:00Z' },
+      { starts_at: '2026-11-03T10:00:00Z', ends_at: '2026-11-03T22:00:00Z' }
+    ];
+
+    const activeScenario = opts.scenario === 'scenario-web-review' ? 'scenario-web-review' : 'scenario-algo-exam';
+
+    store.users['u-study'] = {
+      id: 'u-study',
+      uuid: '00000000-0000-0000-0000-000000000100',
+      name: 'Study Participant',
+      role: 'learner',
+      knowledge_level: 'intermediate',
+      topic_tags: activeScenario === 'scenario-algo-exam'
+        ? ['dynamic-programming', 'graphs']
+        : ['typescript', 'react'],
+      languages: ['en'],
+      availability: studySlotWindow,
+      study_goal: activeScenario === 'scenario-algo-exam' ? 'exam_prep' : 'code_review',
+      timezone: 'UTC',
+      used_seconds_today: 0,
+      previous_partners_public: false,
+      avatar: 'SP'
+    };
+
+    for (let i = 1; i <= 10; i++) {
+      const pid = `u-peer-${i}`;
+      store.users[pid] = {
+        id: pid,
+        uuid: `00000000-0000-0000-0000-0000000002${String(i).padStart(2, '0')}`,
+        name: `Peer Partner ${i}`,
+        role: 'learner',
+        knowledge_level: 'intermediate',
+        topic_tags: ['algorithms', 'typescript'],
+        languages: ['en'],
+        availability: studySlotWindow,
+        study_goal: 'exam_prep',
+        timezone: 'UTC',
+        used_seconds_today: 0,
+        previous_partners_public: false,
+        avatar: `P${i}`
+      };
+      store.channelMemberships.push(
+        { user_id: pid, channel_id: 'chan-algo', joined_at: '2026-10-20T10:00:00Z' },
+        { user_id: pid, channel_id: 'chan-web', joined_at: '2026-10-20T10:00:00Z' }
+      );
+    }
+
+    store.channelMemberships.push(
+      { user_id: 'u-study', channel_id: 'chan-algo', joined_at: '2026-10-20T10:00:00Z' },
+      { user_id: 'u-study', channel_id: 'chan-web', joined_at: '2026-10-20T10:00:00Z' }
+    );
+
+    const algoSpecs = [
+      { id: 'study-a01', peer: 'u-peer-1', title: 'Algorithms Exam Drill: DP & Graph Search', tags: ['dynamic-programming', 'graphs'], level: 'intermediate', goal: 'exam_prep', dur: 45, startH: 11, createdMin: mins[0] },
+      { id: 'study-a02', peer: 'u-peer-2', title: 'Graph Search & BFS/DFS Midterm Prep', tags: ['graphs'], level: 'advanced', goal: 'exam_prep', dur: 45, startH: 12, createdMin: mins[1] },
+      { id: 'study-a03', peer: 'u-peer-3', title: 'Full 60m DP & Graph Theory Marathon', tags: ['dynamic-programming', 'graphs'], level: 'advanced', goal: 'exam_prep', dur: 60, startH: 13, createdMin: mins[2] },
+      { id: 'study-a04', peer: 'u-peer-4', title: 'Conceptual Lecture Review: DP & Graphs', tags: ['dynamic-programming', 'graphs'], level: 'intermediate', goal: 'concept_mastery', dur: 45, startH: 14, createdMin: mins[3] },
+      { id: 'study-a05', peer: 'u-peer-5', title: 'Sorting, Hashing & DP Quick Exam Review', tags: ['dynamic-programming', 'sorting'], level: 'beginner', goal: 'exam_prep', dur: 45, startH: 15, createdMin: mins[4] },
+      { id: 'study-a06', peer: 'u-peer-6', title: 'Graph Visualization Project Code Review', tags: ['graphs'], level: 'advanced', goal: 'code_review', dur: 45, startH: 16, createdMin: mins[5] },
+      { id: 'study-a07', peer: 'u-peer-7', title: '30-Minute Rapid DP Quiz Check', tags: ['dynamic-programming'], level: 'intermediate', goal: 'exam_prep', dur: 30, startH: 17, createdMin: mins[6] },
+      { id: 'study-a08', peer: 'u-peer-8', title: 'Binary Trees & String Parsing Practice', tags: ['trees', 'strings'], level: 'intermediate', goal: 'assignment_help', dur: 45, startH: 18, createdMin: mins[7] },
+      { id: 'study-a09', peer: 'u-peer-9', title: 'Greedy & Divide-and-Conquer Exam Prep', tags: ['greedy', 'recursion'], level: 'intermediate', goal: 'exam_prep', dur: 60, startH: 19, createdMin: mins[8] },
+      { id: 'study-a10', peer: 'u-peer-10', title: 'Intro Python Loops & Arrays Homework', tags: ['loops', 'arrays'], level: 'beginner', goal: 'assignment_help', dur: 60, startH: 20, createdMin: mins[9] }
+    ];
+
+    const webSpecs = [
+      { id: 'study-w01', peer: 'u-peer-1', title: 'React & TypeScript Component Code Review', tags: ['typescript', 'react'], level: 'intermediate', goal: 'code_review', dur: 45, startH: 11, createdMin: mins[0] },
+      { id: 'study-w02', peer: 'u-peer-2', title: 'TypeScript Strict Types PR Walkthrough', tags: ['typescript'], level: 'advanced', goal: 'code_review', dur: 45, startH: 12, createdMin: mins[1] },
+      { id: 'study-w03', peer: 'u-peer-3', title: '60m React Hooks & TypeScript Deep Review', tags: ['typescript', 'react'], level: 'advanced', goal: 'code_review', dur: 60, startH: 13, createdMin: mins[2] },
+      { id: 'study-w04', peer: 'u-peer-4', title: 'React & TypeScript Quiz Exam Prep', tags: ['typescript', 'react'], level: 'intermediate', goal: 'exam_prep', dur: 45, startH: 14, createdMin: mins[3] },
+      { id: 'study-w05', peer: 'u-peer-5', title: 'React & CSS Grid Layout Code Audit', tags: ['react', 'css-grid'], level: 'beginner', goal: 'code_review', dur: 45, startH: 15, createdMin: mins[4] },
+      { id: 'study-w06', peer: 'u-peer-6', title: 'TypeScript Generics Concept Study', tags: ['typescript'], level: 'advanced', goal: 'concept_mastery', dur: 45, startH: 16, createdMin: mins[5] },
+      { id: 'study-w07', peer: 'u-peer-7', title: '30m React State Refactoring Check', tags: ['react'], level: 'intermediate', goal: 'code_review', dur: 30, startH: 17, createdMin: mins[6] },
+      { id: 'study-w08', peer: 'u-peer-8', title: 'SQL & Express Middleware Homework', tags: ['sql', 'express'], level: 'intermediate', goal: 'assignment_help', dur: 45, startH: 18, createdMin: mins[7] },
+      { id: 'study-w09', peer: 'u-peer-9', title: 'Docker & CI Pipeline Config Review', tags: ['docker', 'ci'], level: 'intermediate', goal: 'code_review', dur: 60, startH: 19, createdMin: mins[8] },
+      { id: 'study-w10', peer: 'u-peer-10', title: 'HTML Basics Assignment Help', tags: ['html', 'forms'], level: 'beginner', goal: 'assignment_help', dur: 60, startH: 20, createdMin: mins[9] }
+    ];
+
+    store.studyListings = [];
+    algoSpecs.forEach(sp => {
+      const startIso = `2026-11-02T${String(sp.startH).padStart(2, '0')}:00:00Z`;
+      const endIso = new Date(new Date(startIso).getTime() + sp.dur * 60000).toISOString().replace('.000Z', 'Z');
+      store.studyListings.push({
+        id: sp.id,
+        channel_id: 'chan-algo',
+        author_id: sp.peer,
+        title: sp.title,
+        topic_tags: sp.tags,
+        author_level: sp.level,
+        study_goal: sp.goal,
+        language: 'en',
+        starts_at: startIso,
+        ends_at: endIso,
+        notes: 'Standardized controlled evaluation candidate listing.',
+        status: 'open',
+        created_at: `2026-10-31T10:${String(sp.createdMin).padStart(2, '0')}:00Z`
+      });
+    });
+
+    webSpecs.forEach(sp => {
+      const startIso = `2026-11-03T${String(sp.startH).padStart(2, '0')}:00:00Z`;
+      const endIso = new Date(new Date(startIso).getTime() + sp.dur * 60000).toISOString().replace('.000Z', 'Z');
+      store.studyListings.push({
+        id: sp.id,
+        channel_id: 'chan-web',
+        author_id: sp.peer,
+        title: sp.title,
+        topic_tags: sp.tags,
+        author_level: sp.level,
+        study_goal: sp.goal,
+        language: 'en',
+        starts_at: startIso,
+        ends_at: endIso,
+        notes: 'Standardized controlled evaluation candidate listing.',
+        status: 'open',
+        created_at: `2026-10-31T11:${String(sp.createdMin).padStart(2, '0')}:00Z`
+      });
+    });
+
+    // Prepared sessions for Task 3 (partner u-peer-1 explicitly pre-checked-in at 14:00:00Z so participant check-in completes bilateral activation)
+    // and Task 4 (ended session with v1 outcome ready for collaborative editing/confirmation)
+    store.studySessions = [
+      {
+        id: 'sess-study-checkin',
+        listing_id: 'list-staged-checkin',
+        user_a_id: 'u-study',
+        user_b_id: 'u-peer-1',
+        channel_id: 'chan-algo',
+        starts_at: '2026-11-01T14:00:00Z',
+        ends_at: '2026-11-01T14:45:00Z',
+        status: 'scheduled',
+        end_reason: null,
+        counted_duration_seconds: 0,
+        checkins: {
+          'u-peer-1': '2026-11-01T14:00:00Z'
+        },
+        created_at: '2026-11-01T12:00:00Z'
+      },
+      {
+        id: 'sess-study-outcome',
+        listing_id: 'list-staged-outcome',
+        user_a_id: 'u-study',
+        user_b_id: 'u-peer-2',
+        channel_id: 'chan-algo',
+        starts_at: '2026-11-01T12:00:00Z',
+        ends_at: '2026-11-01T12:45:00Z',
+        status: 'ended',
+        end_reason: 'scheduled_end',
+        counted_duration_seconds: 2700,
+        created_at: '2026-11-01T11:30:00Z'
+      }
+    ];
+
+    store.sessionOutcomes = [
+      {
+        id: 'out-study-1',
+        session_id: 'sess-study-outcome',
+        version: 1,
+        last_editor_id: 'u-peer-2',
+        approved_version_a: null,
+        approved_version_b: 1,
+        summary: 'Solved two dynamic programming recurrence problems and traced graph shortest paths.',
+        key_topics: ['Dynamic Programming', 'Shortest Paths'],
+        created_at: '2026-11-01T12:46:00Z',
+        updated_at: '2026-11-01T12:46:00Z'
+      }
+    ];
+
+    store.chatMessages = {
+      'sess-study-checkin': [
+        { sender_id: 'system', sender_name: 'System', text: 'Prepared scheduled session: Peer Partner 1 checked in at 14:00:00 UTC. Waiting for Study Participant check-in.', time: '14:00:00' }
+      ],
+      'sess-study-outcome': [
+        { sender_id: 'u-study', sender_name: 'Study Participant', text: 'Reviewed DP state transitions.', time: '12:15:00' },
+        { sender_id: 'u-peer-2', sender_name: 'Peer Partner 2', text: 'Drafted session outcome v1 for mutual confirmation.', time: '12:44:00' }
+      ]
+    };
+
+    store.currentUser = 'u-study';
+    store.selectedChannel = activeScenario === 'scenario-algo-exam' ? 'chan-algo' : 'chan-web';
+    store.activeSessionId = 'sess-study-checkin';
+
+    if (typeof document !== 'undefined') renderApp();
+    return {
+      totalSeededListings: store.studyListings.length,
+      activeScenario,
+      chronoPlacement: placement,
+      selectedChannel: store.selectedChannel
+    };
   }
 
   // --- LISTING VALIDATION & CREATION (PRIORITY 1) ---
@@ -488,6 +1010,11 @@
     }
     if (listing.author_id === respondentId) {
       return { success: false, error: 'Cannot respond to your own listing.' };
+    }
+
+    // Bidirectional blocking check (FR-16): prevents creating OR reactivating responses regardless of browsing mode
+    if (areUsersBlocked(respondentId, listing.author_id)) {
+      return { success: false, error: 'Action blocked: future contact is prevented between blocked learners (FR-16).' };
     }
 
     if (!isChannelMember(listing.channel_id, respondentId)) {
@@ -635,7 +1162,49 @@
     return { success: true, session: newSession };
   }
 
-  // --- CHECK-IN & SESSION START (PRIORITY 1) ---
+  // --- CHECK-IN, 10-MINUTE NO-SHOW & BILATERAL SESSION ACTIVATION ---
+  const NO_SHOW_WINDOW_MS = 10 * 60 * 1000; // 10 minutes per docs/session-lifecycle.md Sections 1 & 4.2
+
+  function reconcileScheduledSessionsForClock() {
+    const demoTime = new Date(store.demoClock).getTime();
+    store.studySessions.forEach(session => {
+      if (session.status !== 'scheduled') return;
+      const startTime = new Date(session.starts_at).getTime();
+      const endTime = new Date(session.ends_at).getTime();
+      const checkins = session.checkins || {};
+      const bothArrived = Boolean(checkins[session.user_a_id] && checkins[session.user_b_id]);
+      if (!bothArrived && (demoTime >= endTime || demoTime >= startTime + NO_SHOW_WINDOW_MS)) {
+        session.status = 'no_show';
+        session.counted_duration_seconds = 0;
+        session.end_reason = null;
+        logAudit('SESSION', 'NO_SHOW', `Session ${session.id} expired as no_show (0 seconds credited).`);
+      }
+    });
+  }
+
+  function claimNoShow(sessionId, userId) {
+    const session = store.studySessions.find(s => s.id === sessionId);
+    if (!session) return { success: false, error: 'Session not found.' };
+    if (userId && session.user_a_id !== userId && session.user_b_id !== userId) {
+      return { success: false, error: 'Unauthorized: user is not a participant in this session.' };
+    }
+    if (session.status !== 'scheduled') {
+      return { success: false, error: `Cannot claim no-show on session in status '${session.status}'.` };
+    }
+    const demoTime = new Date(store.demoClock).getTime();
+    const startTime = new Date(session.starts_at).getTime();
+    const endTime = new Date(session.ends_at).getTime();
+    if (demoTime < startTime + NO_SHOW_WINDOW_MS && demoTime < endTime) {
+      return { success: false, error: '10-minute arrival window has not elapsed yet.' };
+    }
+    session.status = 'no_show';
+    session.counted_duration_seconds = 0;
+    session.end_reason = null;
+    logAudit('SESSION', 'NO_SHOW', `Session ${session.id} marked no_show with 0 credited seconds.`);
+    if (typeof document !== 'undefined') renderApp();
+    return { success: true, session };
+  }
+
   function startSessionAsParticipant(sessionId, userId) {
     const session = store.studySessions.find(s => s.id === sessionId);
     if (!session) return { success: false, error: 'Session not found.' };
@@ -648,18 +1217,80 @@
       return { success: false, error: `Session is already in status '${session.status}'.` };
     }
 
-    // Check that demo clock is at or past scheduled start
+    if (areUsersBlocked(session.user_a_id, session.user_b_id)) {
+      session.status = 'cancelled';
+      session.counted_duration_seconds = 0;
+      session.end_reason = null;
+      return { success: false, status: 'cancelled', session, error: 'Scheduled session cancelled because participants are blocked (0 seconds credited).' };
+    }
+
     const demoTime = new Date(store.demoClock).getTime();
     const startTime = new Date(session.starts_at).getTime();
+    const endTime = new Date(session.ends_at).getTime();
 
     if (demoTime < startTime) {
       return { success: false, error: 'Cannot start session before scheduled start time. Advance demo clock first.' };
     }
 
+    // Reject check-in at or after scheduled end OR once 10-minute arrival window has elapsed without bilateral start
+    if (demoTime >= endTime || demoTime >= startTime + NO_SHOW_WINDOW_MS) {
+      session.status = 'no_show';
+      session.counted_duration_seconds = 0;
+      session.end_reason = null;
+      if (!store.chatMessages[session.id]) store.chatMessages[session.id] = [];
+      store.chatMessages[session.id].push({
+        sender_id: 'system',
+        sender_name: 'System',
+        text: 'Session arrival window expired (past 10-minute check-in window or scheduled end). Status set to no_show (0 seconds credited).',
+        time: store.demoClock.slice(11, 19)
+      });
+      logAudit('SESSION', 'NO_SHOW', `Rejected late start on ${session.id} at ${store.demoClock}; marked no_show (0s).`);
+      if (typeof document !== 'undefined') renderApp();
+      return {
+        success: false,
+        status: 'no_show',
+        session,
+        error: 'Session start window expired (10-minute no-show boundary or scheduled end passed). Marked no_show with 0 credited seconds.'
+      };
+    }
+
+    if (!session.checkins) {
+      session.checkins = {};
+    }
+    const partnerId = userId === session.user_a_id ? session.user_b_id : session.user_a_id;
+    if (session.checkins[userId] && !session.checkins[partnerId]) {
+      return { success: true, alreadyCheckedIn: true, waitingForPartner: true, session };
+    }
+    if (!session.checkins[userId]) {
+      session.checkins[userId] = store.demoClock;
+    }
+
+    if (!store.chatMessages[session.id]) {
+      store.chatMessages[session.id] = [];
+    }
+
+    const bothCheckedIn = Boolean(session.checkins[session.user_a_id] && session.checkins[session.user_b_id]);
+
+    if (!bothCheckedIn) {
+      store.chatMessages[session.id].push({
+        sender_id: 'system',
+        sender_name: 'System',
+        text: `Participant ${store.users[userId]?.name || userId} checked in at ${store.demoClock}. Waiting for ${store.users[partnerId]?.name || partnerId} within 10 minutes of scheduled start.`,
+        time: store.demoClock.slice(11, 19)
+      });
+      logAudit('SESSION', 'CHECKIN_RECORDED', `Recorded check-in by ${userId} on ${session.id}; awaiting partner ${partnerId}.`);
+      if (typeof document !== 'undefined') renderApp();
+      return {
+        success: true,
+        waitingForPartner: true,
+        session
+      };
+    }
+
     session.status = 'active';
     session.started_at = store.demoClock;
 
-    // Initialize collaborative outcome draft now that session has started
+    // Initialize collaborative outcome draft now that both participants checked in and session is active
     if (!store.sessionOutcomes.some(o => o.session_id === session.id)) {
       const listing = store.studyListings.find(l => l.id === session.listing_id) || { topic_tags: [], title: 'Study Session' };
       store.sessionOutcomes.push({
@@ -679,16 +1310,16 @@
     store.chatMessages[session.id].push({
       sender_id: 'system',
       sender_name: 'System',
-      text: `Participant ${store.users[userId]?.name || userId} checked in. Session is now ACTIVE. Ticking integer-second HUD started.`,
-      time: new Date().toLocaleTimeString()
+      text: `Participant ${store.users[userId]?.name || userId} checked in. Both participants present — session is now ACTIVE.`,
+      time: store.demoClock.slice(11, 19)
     });
 
-    logAudit('SESSION', 'ACTIVATED', `Session ${session.id} started by ${userId} at demo time ${store.demoClock}`);
+    logAudit('SESSION', 'ACTIVATED', `Session ${session.id} activated after bilateral check-in at demo time ${store.demoClock}`);
     if (typeof document !== 'undefined') {
       startLiveSessionTimer();
       renderApp();
     }
-    return { success: true, session };
+    return { success: true, waitingForPartner: false, session };
   }
 
   // --- CANONICAL ACCOUNTING RECONCILER (INVARIANTS #12, #13, #14, #15, #19, FIXTURES A-01..A-07) ---
@@ -1119,6 +1750,13 @@
   }
 
   // --- UI RENDERING (BROWSER CONTEXT ONLY) ---
+  function reportActionError(result) {
+    if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+      window.alert(result.error);
+    }
+    return result;
+  }
+
   function renderApp() {
     if (typeof document === 'undefined') return;
     renderUserHUD();
@@ -1128,6 +1766,7 @@
   }
 
   function renderUserHUD() {
+    if (typeof document === 'undefined') return;
     const curUser = store.users[store.currentUser];
     const userSelect = document.getElementById('persona-select');
     if (userSelect && userSelect.value !== curUser.id) {
@@ -1147,6 +1786,7 @@
   }
 
   function renderFeed() {
+    if (typeof document === 'undefined') return;
     const curUser = store.users[store.currentUser];
     const channelId = store.selectedChannel;
     const isMember = isChannelMember(channelId, curUser.id);
@@ -1178,6 +1818,11 @@
     const grid = document.getElementById('listing-feed-grid');
     if (!grid) return;
 
+    const myMgmtBox = document.getElementById('my-listings-management');
+    if (myMgmtBox) {
+      myMgmtBox.innerHTML = '';
+    }
+
     // Gating: If not member, show locked notice (Priority 1)
     if (!isMember) {
       grid.innerHTML = `
@@ -1195,18 +1840,83 @@
       return;
     }
 
-    // Filter listings
-    const eligibleListings = filterEligibleListings(store.studyListings, curUser.id, channelId);
+    // Separate Author Management View for viewer's own open listings in this channel
+    // (Excluded from candidate feed and study metrics per docs/compatibility-rules.md Section 2.1)
+    const currentDemoTime = new Date(store.demoClock).getTime();
+    const myOpenListings = store.studyListings.filter(
+      l => l.channel_id === channelId && l.author_id === curUser.id && l.status === 'open' && new Date(l.starts_at).getTime() > currentDemoTime
+    );
+    if (myMgmtBox && myOpenListings.length > 0) {
+      myMgmtBox.innerHTML = `
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 18px;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">
+            Your Open Listings in #${channel.name} (Author Management — Excluded from Partner Candidate Feed)
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${myOpenListings.map(ml => {
+              const pendingCount = store.listingResponses.filter(r => r.listing_id === ml.id && r.status === 'pending').length;
+              return `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:white; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px;">
+                  <div>
+                    <strong>${ml.title}</strong>
+                    <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">
+                      ${ml.starts_at.slice(0, 10)} ${ml.starts_at.slice(11, 16)}–${ml.ends_at.slice(11, 16)} UTC | Lang: ${(ml.language || '').toUpperCase()}
+                    </span>
+                  </div>
+                  <button class="btn btn-secondary" style="padding:4px 12px; font-size:12px;" onclick="window.PLP.viewListingResponses('${ml.id}')">
+                    Review Responses (${pendingCount})
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
 
-    // Score listings
-    const scoredListings = eligibleListings.map(l => {
-      const compat = calculateCompatibility(curUser, l);
-      return { listing: l, compat };
-    });
+    // Strict check for spoken language & dated availability before strict matching
+    const hasLanguages = Array.isArray(curUser.languages) && curUser.languages.length > 0;
+    const hasAvailability = Array.isArray(curUser.availability) && curUser.availability.length > 0;
 
-    // Check if current user lacks preferences (Priority 2 Fallback)
-    const hasPreferences = curUser.topic_tags && curUser.topic_tags.length > 0 && curUser.knowledge_level && curUser.study_goal;
-    const activeSortMode = hasPreferences ? store.feedSort : 'chronological';
+    if ((!hasLanguages || !hasAvailability) && !store.broaderBrowsing) {
+      const missingParts = [];
+      if (!hasLanguages) missingParts.push('spoken language');
+      if (!hasAvailability) missingParts.push('dated availability intervals');
+      grid.innerHTML = `
+        <div style="grid-column: 1/-1; padding: 36px 24px; text-align: center; background: white; border: 2px dashed #f59e0b; border-radius: var(--radius-lg);">
+          <h3 style="color: #92400e; margin-bottom: 8px;">Eligibility Inputs Required Before Strict Matching</h3>
+          <p style="font-size: 14px; color: var(--text-muted); max-width: 560px; margin: 0 auto 16px;">
+            Strict partner matching requires your <strong>${missingParts.join(' and ')}</strong> so only feasible sessions are ranked. Add them in Profile &amp; Preferences, or switch to explicitly labeled exploratory browsing.
+          </p>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="document.querySelector('.nav-tab[data-tab=\\'tab-profile\\']')?.click()">
+              Configure Language &amp; Availability
+            </button>
+            <button class="btn btn-secondary" onclick="window.PLP.toggleBroaderBrowsing(true)">
+              Open Exploratory Broader Browsing (Relaxed Filters)
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    let scoredListings = [];
+    let hasPreferences = Boolean(curUser.topic_tags && curUser.topic_tags.length > 0 && curUser.knowledge_level && curUser.study_goal);
+    let activeSortMode = 'chronological';
+
+    if (store.broaderBrowsing && (!hasLanguages || !hasAvailability)) {
+      const exploratory = filterEligibleListings(store.studyListings, curUser.id, channelId, {
+        relaxPreferences: true
+      });
+      scoredListings = exploratory.map(l => ({ listing: l, compat: calculateCompatibility(curUser, l) }));
+      scoredListings.sort((a, b) => new Date(b.listing.created_at).getTime() - new Date(a.listing.created_at).getTime());
+    } else {
+      const feed = getCandidateFeed(curUser.id, channelId, store.feedSort);
+      scoredListings = feed.items;
+      hasPreferences = feed.hasPreferences;
+      activeSortMode = feed.activeSortMode;
+    }
 
     const compatSortBtn = document.getElementById('sort-compat');
     const chronoSortBtn = document.getElementById('sort-chrono');
@@ -1220,37 +1930,24 @@
       }
     }
 
-    if (activeSortMode === 'compatibility') {
-      scoredListings.sort((a, b) => {
-        const sA = a.compat.eligibleForScoring ? a.compat.unroundedScore : -1;
-        const sB = b.compat.eligibleForScoring ? b.compat.unroundedScore : -1;
-        if (sB !== sA) return sB - sA; // Unrounded DESC
-        const tA = new Date(a.listing.starts_at).getTime();
-        const tB = new Date(b.listing.starts_at).getTime();
-        if (tA !== tB) return tA - tB; // scheduled_start ASC
-        return a.listing.id.localeCompare(b.listing.id);
-      });
-    } else {
-      // Strict chronological: created_at DESC, id ASC
-      scoredListings.sort((a, b) => {
-        const tA = new Date(a.listing.created_at).getTime();
-        const tB = new Date(b.listing.created_at).getTime();
-        if (tB !== tA) return tB - tA;
-        return a.listing.id.localeCompare(b.listing.id);
-      });
-    }
-
     if (scoredListings.length === 0) {
       grid.innerHTML = `
         <div style="grid-column: 1/-1; padding: 40px; text-align: center; background: white; border: 1px dashed var(--border); border-radius: var(--radius-lg);">
-          <h3 style="color: var(--text-muted); margin-bottom: 8px;">No open study listings in this channel</h3>
+          <h3 style="color: var(--text-muted); margin-bottom: 8px;">No eligible partner listings match your current language, schedule availability, and booking constraints</h3>
           <button class="btn btn-primary" onclick="window.PLP.openCreateModal()">Create Study Listing</button>
         </div>
       `;
       return;
     }
 
-    grid.innerHTML = scoredListings.map(({ listing, compat }) => {
+    const exploratoryBannerHtml = (store.broaderBrowsing && (!hasLanguages || !hasAvailability)) ? `
+      <div style="grid-column: 1/-1; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: var(--radius-sm); display:flex; justify-content:space-between; align-items:center;">
+        <span><strong>Exploratory Broader Browsing:</strong> Language or dated availability filters are relaxed. Excluded from strict matching and study metrics.</span>
+        <button class="btn btn-secondary" style="padding:2px 8px; font-size:12px;" onclick="window.PLP.toggleBroaderBrowsing(false)">Exit Exploratory Mode</button>
+      </div>
+    ` : '';
+
+    grid.innerHTML = exploratoryBannerHtml + scoredListings.map(({ listing, compat }) => {
       const author = store.users[listing.author_id] || { name: 'Unknown', avatar: '?' };
       const isMine = listing.author_id === curUser.id;
       const myResp = store.listingResponses.find(r => r.listing_id === listing.id && r.respondent_id === curUser.id);
@@ -1345,6 +2042,17 @@
         </div>
       `;
     }).join('');
+
+    // Start the monotonic trial timer at the exact instant the assigned feed becomes visible in the DOM
+    if (
+      isTimedTrialActive() &&
+      store.activeStudyTrial.started_monotonic_ms === null &&
+      store.currentUser === store.activeStudyTrial.viewer_id &&
+      store.selectedChannel === store.activeStudyTrial.channel_id &&
+      activeSortMode === store.activeStudyTrial.assigned_condition
+    ) {
+      store.activeStudyTrial.started_monotonic_ms = monotonicNowMs();
+    }
   }
 
   function renderSessionView() {
@@ -1450,18 +2158,25 @@
           </div>
 
           ${session.status === 'scheduled' ? `
-            <!-- Scheduled State Notice & Participant Start Controls -->
+            <!-- Scheduled State Notice & Bilateral Participant Check-In Controls -->
             <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius-lg); padding:20px; text-align:center;">
-              <h3 style="color:#1e3a8a; margin-bottom:8px;">Session Scheduled</h3>
-              <p style="font-size:13px; color:#1e40af; margin-bottom:16px;">
-                Scheduled for <strong>${session.starts_at} UTC</strong>. Check-in opens when demo clock reaches start time.
+              <h3 style="color:#1e3a8a; margin-bottom:8px;">Session Scheduled (Bilateral Check-In Required)</h3>
+              <p style="font-size:13px; color:#1e40af; margin-bottom:10px;">
+                Scheduled for <strong>${session.starts_at} UTC</strong>. Both participants must check in within 10 minutes of start; otherwise the session expires as <strong>no_show</strong> (0s credited).
               </p>
+              <div style="font-size:12px; color:#1e3a8a; margin-bottom:14px;">
+                Check-ins: <strong>${userA.name}:</strong> ${(session.checkins && session.checkins[session.user_a_id]) ? '✓ Checked in' : '○ Pending'} |
+                <strong>${userB.name}:</strong> ${(session.checkins && session.checkins[session.user_b_id]) ? '✓ Checked in' : '○ Pending'}
+              </div>
               <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-secondary" onclick="window.PLP.advanceDemoClockTo('${session.starts_at}')">
                   Advance Demo Clock to Scheduled Start (${session.starts_at.slice(11, 16)} UTC)
                 </button>
                 <button class="btn btn-primary" onclick="window.PLP.startSessionAsParticipant('${session.id}', '${curUserId}')">
-                  Check-in & Start Session as ${store.users[curUserId]?.name || curUserId}
+                  Check In as ${store.users[curUserId]?.name || curUserId}
+                </button>
+                <button class="btn btn-secondary" onclick="window.PLP.startSessionAsParticipant('${session.id}', '${curUserId === session.user_a_id ? session.user_b_id : session.user_a_id}')">
+                  Simulate Partner Check-In (${curUserId === session.user_a_id ? userB.name : userA.name})
                 </button>
               </div>
             </div>
@@ -1494,7 +2209,13 @@
               </div>
             ` : `
               <div class="chat-archive-banner">
-                Session ended (${session.end_reason || 'scheduled_end'}). Chat transcript is preserved as read-only.
+                ${session.status === 'scheduled'
+                  ? 'Session scheduled — live chat unlocks once both participants check in within 10 minutes of scheduled start.'
+                  : session.status === 'no_show'
+                  ? 'Session expired as no_show (0 seconds credited). Chat disabled.'
+                  : session.status === 'cancelled'
+                  ? 'Session cancelled before start (0 seconds credited). Chat disabled.'
+                  : `Session ended (${session.end_reason || 'scheduled_end'}). Chat transcript is preserved as read-only.`}
               </div>
             `}
           </div>
@@ -1743,7 +2464,12 @@
             <div class="form-group">
               <label>Languages:</label>
               <input type="text" id="pref-languages" value="${(curUser.languages || []).join(', ')}" onchange="window.PLP.updateUserPreferences()">
-              <span class="form-hint">e.g. en, ru, kk</span>
+              <span class="form-hint">e.g. en, ru, kk (required for strict matching)</span>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Dated Availability Intervals (UTC half-open [start..end)):</label>
+              <input type="text" id="pref-availability" value="${(curUser.availability || []).map(a => `${a.starts_at}..${a.ends_at}`).join(', ')}" onchange="window.PLP.updateUserPreferences()">
+              <span class="form-hint">Comma-separated ISO ranges, e.g. 2026-10-25T13:00:00Z..2026-10-25T18:00:00Z</span>
             </div>
           </div>
         </div>
@@ -1815,8 +2541,17 @@
   const controller = {
     store,
     createInitialState,
+    areUsersBlocked,
     calculateCompatibility,
+    isIntervalCoveredByAvailability,
     filterEligibleListings,
+    getCandidateFeed,
+    isValidStudyChoice,
+    clearStudyTelemetry,
+    exportStudyTelemetry,
+    startStudySelectionTrial,
+    recordStudySelection,
+    loadEvaluationStudyDataset,
     isChannelMember,
     joinChannel,
     leaveChannel,
@@ -1825,6 +2560,8 @@
     withdrawResponse,
     acceptResponse,
     startSessionAsParticipant,
+    claimNoShow,
+    reconcileScheduledSessionsForClock,
     reconcileAccounting,
     updateOutcomeDraft,
     approveOutcomeVersion,
@@ -1840,31 +2577,50 @@
 
     // UI Trigger Handlers
     switchPersona: function (userId) {
+      if (isTimedTrialActive() && userId !== store.activeStudyTrial.viewer_id) {
+        renderUserHUD();
+        return reportActionError({ success: false, error: 'Persona switching is locked during an active timed study trial.' });
+      }
       store.currentUser = userId;
       logAudit('AUTH', 'SWITCH_USER', `Switched active persona to ${userId} (${store.users[userId]?.name})`);
       renderApp();
+      return { success: true };
     },
 
     setFeedSort: function (mode) {
+      if (isTimedTrialActive() && mode !== store.activeStudyTrial.assigned_condition) {
+        return reportActionError({ success: false, error: 'Sort mode is locked during an active timed study trial.' });
+      }
       store.feedSort = mode;
       renderFeed();
+      return { success: true };
     },
 
     changeChannel: function (channelId) {
+      if (isTimedTrialActive() && channelId !== store.activeStudyTrial.channel_id) {
+        if (typeof document !== 'undefined') {
+          const channelSelect = document.getElementById('channel-select');
+          if (channelSelect) channelSelect.value = store.selectedChannel;
+        }
+        return reportActionError({ success: false, error: 'Channel switching is locked during an active timed study trial.' });
+      }
       store.selectedChannel = channelId;
       logAudit('NAV', 'CHANNEL_CHANGED', `Selected channel ${channelId}`);
       renderFeed();
+      return { success: true };
     },
 
     advanceDemoClock: function (seconds) {
       const curMs = new Date(store.demoClock).getTime();
       store.demoClock = new Date(curMs + seconds * 1000).toISOString();
+      reconcileScheduledSessionsForClock();
       logAudit('DEMO_CLOCK', 'ADVANCE', `Advanced demo clock by ${seconds}s to ${store.demoClock}`);
       renderApp();
     },
 
     advanceDemoClockTo: function (isoString) {
       store.demoClock = isoString;
+      reconcileScheduledSessionsForClock();
       logAudit('DEMO_CLOCK', 'SET', `Demo clock set to ${isoString}`);
       renderApp();
     },
@@ -1931,13 +2687,34 @@
       renderFeed();
     },
 
+    toggleBroaderBrowsing: function (enabled) {
+      if (isTimedTrialActive() && enabled) {
+        return reportActionError({ success: false, error: 'Exploratory broader browsing is locked during an active timed study trial.' });
+      }
+      store.broaderBrowsing = Boolean(enabled);
+      renderFeed();
+      return { success: true };
+    },
+
     openResponseModal: function (listingId) {
       const listing = store.studyListings.find(l => l.id === listingId);
-      if (!listing) return;
-      document.getElementById('modal-respond-listing-id').value = listingId;
-      document.getElementById('modal-respond-listing-title').textContent = listing.title;
-      document.getElementById('modal-respond-slot').value = `${listing.starts_at} - ${listing.ends_at}`;
-      document.getElementById('modal-response').style.display = 'flex';
+      if (!listing) return reportActionError({ success: false, error: 'Listing not found.' });
+      if (areUsersBlocked(store.currentUser, listing.author_id)) {
+        return reportActionError({ success: false, error: 'Action blocked: future contact is prevented between blocked learners (FR-16).' });
+      }
+      if (isTimedTrialActive()) {
+        const selRes = recordStudySelection(listingId);
+        if (selRes && selRes.success === false) {
+          return reportActionError(selRes);
+        }
+      }
+      if (typeof document !== 'undefined') {
+        document.getElementById('modal-respond-listing-id').value = listingId;
+        document.getElementById('modal-respond-listing-title').textContent = listing.title;
+        document.getElementById('modal-respond-slot').value = `${listing.starts_at} - ${listing.ends_at}`;
+        document.getElementById('modal-response').style.display = 'flex';
+      }
+      return { success: true };
     },
 
     closeResponseModal: function () {
@@ -2005,9 +2782,9 @@
       }
     },
 
-    acceptResponse: function (responseId) {
+    acceptResponse: function (responseId, authorId) {
       if (typeof document !== 'undefined') this.closeResponsesModal();
-      const res = acceptResponse(responseId, store.currentUser);
+      const res = acceptResponse(responseId, authorId || store.currentUser);
       if (!res.success && typeof alert !== 'undefined') {
         alert(res.error);
       }
@@ -2119,6 +2896,10 @@
     },
 
     updateUserPreferences: function () {
+      if (isTimedTrialActive()) {
+        if (typeof document !== 'undefined') renderProfileView();
+        return reportActionError({ success: false, error: 'Preferences are locked during an active timed study trial.' });
+      }
       const curUser = store.users[store.currentUser];
       const tagsStr = document.getElementById('pref-tags').value.trim();
       curUser.topic_tags = tagsStr.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -2126,6 +2907,19 @@
       curUser.study_goal = document.getElementById('pref-goal').value;
       const langStr = document.getElementById('pref-languages').value.trim();
       curUser.languages = langStr.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      const availEl = document.getElementById('pref-availability');
+      if (availEl) {
+        curUser.availability = availEl.value
+          .split(',')
+          .map(part => part.trim())
+          .filter(Boolean)
+          .map(range => {
+            const pieces = range.split('..').map(s => s.trim());
+            return { starts_at: pieces[0], ends_at: pieces[1] };
+          })
+          .filter(({ starts_at, ends_at }) => Date.parse(ends_at) > Date.parse(starts_at));
+      }
+      store.broaderBrowsing = false;
       logAudit('PREFERENCES', 'UPDATED', `User ${curUser.id} updated learning preferences`);
       renderFeed();
     },
