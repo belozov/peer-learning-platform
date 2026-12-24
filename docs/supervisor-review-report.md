@@ -30,7 +30,7 @@ To maintain strict truth-in-reporting, the project separates its delivery roadma
 - **Proposed Working-V1 Production Architecture (Specified)**: A modular monolithic backend in Node.js/Express (TypeScript), PostgreSQL 16 relational database with row-level locking (`SELECT FOR UPDATE`), Native WebSockets (`ws`), and React 18/19 SPA.
 
 ### Epistemological Integrity & Pending Evidence
-- **Pending Adult Fieldwork (Component 2)**: Semi-structured interviews with 3–5 adult learners ($\ge 18$) remain pending participant scheduling. Protocols, ethics safeguards, and recording templates are fully prepared in `docs/user-research.md`. No interview data has been fabricated.
+- **Pending Adult Fieldwork (Component 2)**: Semi-structured interviews with 6–8 adult learners ($\ge 18$) remain pending participant scheduling. Protocols, ethics safeguards, and recording templates are fully prepared in `docs/user-research.md`. No interview data has been fabricated.
 - **YouTrack Cloud Synchronization**: **Verified & Synchronized**. Project `PLP` ([https://bekzat-diploma-2027.youtrack.cloud/projects/PLP](https://bekzat-diploma-2027.youtrack.cloud/projects/PLP)) hosts all 22 milestone tasks (`PLP-1` through `PLP-22`) with full requirements-traceable acceptance criteria.
 
 ---
@@ -222,7 +222,7 @@ The evaluation plan (`docs/evaluation-plan.md`) establishes a formal research pr
 ### 8.2 Open Architectural Decisions Awaiting Supervisor Guidance
 1. **Approval of Proposed Design Rules**: Multi-attribute weights ($0.40T + 0.35G + 0.25L$), UTC daily reset (00:00 UTC), 60s disconnection grace timer, 300s review threshold, and mutual outcome confirmation requirement.
 2. **Accounted Time Framing**: Explicit framing that session time measures accounted participation duration, not verified cognitive attention or grade improvement.
-3. **Adult Safeguard Protocol**: Strict restriction of preliminary fieldwork to adult participants ($\ge 18$) pending institutional ethics clearance for minor recruitment.
+3. **Adult-Only V1 Scope**: V1 target audience and all empirical fieldwork are uniformly bounded to adults aged 18 and above (university students and independent adult learners); secondary school students are deferred to Future Work pending separate research and formal ethics clearance.
 
 ---
 

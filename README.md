@@ -12,10 +12,12 @@
 ### 1.1 Problem Statement
 Self-directed and supplementary learning in technical and academic disciplines (such as Python programming, English language acquisition, and Mathematics) often faces persistence challenges due to isolation, lack of mutual accountability, and schedule misalignment. Existing channels (generic messaging groups, forums, and bulletin boards) suffer from high coordination friction: learners cannot easily assess peer compatibility, negotiate schedules across time zones, or verify commitment before initiating study sessions.
 
-### 1.2 Target Users
-- **University Students**: Seeking collaborative problem-solving, exam preparation, and peer code practice.
-- **Secondary School Students**: Looking for peer revision and structured practice *(Initial user research and prototype evaluations are bounded strictly to adult learners $\ge 18$; school student recruitment is deferred pending formal ethical procedures)*.
-- **Adult Independent Learners**: Balancing professional obligations with structured evening/weekend study routines.
+### 1.2 Target Users (V1 Scope: 18+)
+The platform (V1) is designed for **university students and independent adult learners aged 18 and above** who seek compatible partners for structured one-to-one study sessions:
+- **University Students (18+)**: Seeking collaborative problem-solving, exam preparation, and peer code practice.
+- **Adult Independent Learners (18+)**: Balancing professional obligations with structured evening/weekend study routines.
+
+> **Future Work**: Secondary school students (minors under 18) are **excluded from V1** and deferred strictly to potential Future Work, pending dedicated pedagogical research, institutional ethics approval, and parental-consent workflows.
 
 ### 1.3 Aim and Objectives
 - **Aim**: Design, build, and evaluate a web application that facilitates structured, explainable discovery and scheduling of one-to-one study sessions based on multi-attribute learner compatibility.
@@ -82,7 +84,7 @@ The project explicitly delineates two distinct delivery phases:
 | **Existing Systems Comparison** | **Completed** | 5 systems compared across 10 uniform criteria (C1–C10) with access dates in `docs/existing-systems.md`. |
 | **Technology Comparison** | **Completed (Revised)** | 4 decisions compared with official citations and prototype/V1 separation in `docs/technology-comparison.md`. |
 | **Evaluation Plan** | **Completed (Protocol)** | RQ1–RQ3 protocol, counterbalanced design, identical filters, adult safeguards in `docs/evaluation-plan.md`. |
-| **User Relevance Fieldwork** | **Pending Adult Fieldwork** | Protocol and anonymized template ready in `docs/user-research.md`; 3–5 adult interviews pending. |
+| **User Relevance Fieldwork** | **Pending Adult Fieldwork** | Protocol and anonymized template ready in `docs/user-research.md`; 6–8 adult (18+) interviews pending. |
 | **Supervisor Review** | **Scheduled (20 Oct Target)**| Comprehensive review package prepared for submission to Aigerim Kydyrbekova. |
 
 ---

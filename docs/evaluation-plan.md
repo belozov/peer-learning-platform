@@ -45,7 +45,7 @@ The evaluation addresses three specific research questions grounded in the liter
 - **Proposed Sample Size**: $N = 10\text{--}20$ participants. This sample size is statistically defensible for within-subjects counterbalanced usability testing and qualitative discovery (Nielsen & Landauer, 1993; Saksono et al., 2023).
 
 ### 3.2 Ethical Protocols & Adult Safeguards
-1. **Strict Adult-Only Boundary**: Participation is restricted exclusively to individuals aged 18 and older. Secondary school students are excluded from this preliminary milestone study to eliminate child protection and parental consent ethical risks.
+1. **Strict Adult-Only Boundary (V1 Scope)**: Participation and V1 platform use are restricted exclusively to adults aged 18 and older (university students and independent adult learners). Secondary school students are excluded from V1 and deferred to Future Work requiring separate research and formal ethical approval.
 2. **Voluntary Informed Consent**: Each participant receives a Participant Information Sheet detailing the study purpose, risks, and data handling procedures. Written informed consent is obtained prior to beginning.
 3. **Right to Withdraw**: Participants may terminate the session or withdraw their data at any point without academic or personal penalty.
 4. **Anonymization & Data Protection**: No personally identifiable information (PII) is stored in research ledgers. Participants are assigned arbitrary identifiers (`P-01`, `P-02`, etc.).

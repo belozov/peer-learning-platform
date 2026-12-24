@@ -22,7 +22,7 @@ Every requirement defines two distinct evaluation criteria and states its milest
 
 ### FR-01: Accounts and Identity Management
 - **Classification**: Confirmed / P0
-- **Summary**: Learners can register, authenticate, manage sessions, and modify their own identity records. Public registration creates exclusively `Learner` accounts.
+- **Summary**: Learners (adults aged 18+ in V1 scope) can register, authenticate, manage sessions, and modify their own identity records. Public registration creates exclusively `Learner` accounts and requires age-eligibility attestation (18+).
 - **Immediate Prototype Acceptance Criteria**:
   - Demonstration UI allows switching between at least two fictional learner personas (Alice, Bob) and one Administrator.
   - Profile editor allows updating display name, bio, and timezone, immediately updating UI state.
