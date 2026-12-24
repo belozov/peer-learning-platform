@@ -80,6 +80,7 @@ The project explicitly delineates two distinct delivery phases:
 | **Review Resolution Report** | **Drafted (Revised)** | Itemized resolution of Astra reviews 1, 2, and 3 in `docs/review-resolution.md`. |
 | **Architectural Diagrams** | **Completed (Draft exports + Gantt)** | System Context, Use Case, and Component designs plus monthly Gantt source (`diagrams/src/gantt.mmd`). |
 | **Interactive Prototype** | **Delivered (Simulation)** | Complete client-side prototype in `prototype/`; 18/18 automated tests pass on `app.js`. |
+| **Working-V1 Monorepo** | **Scaffolded** | TypeScript npm workspaces (`@plp/shared`, `@plp/backend`, `@plp/frontend`) and Docker PostgreSQL 16 (`plp_dev` + `plp_test`) baseline ready. |
 | **Literature Review** | **Completed (14 sources)** | 14 verified scholarly works (11 peer-reviewed journal articles, 7 recent 2021–2024) in `docs/literature-review.md`. |
 | **Existing Systems Comparison** | **Completed** | 5 systems compared across 10 uniform criteria (C1–C10) with access dates in `docs/existing-systems.md`. |
 | **Technology Comparison** | **Completed (Revised)** | 4 decisions compared with official citations and prototype/V1 separation in `docs/technology-comparison.md`. |

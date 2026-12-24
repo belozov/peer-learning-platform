@@ -1,0 +1,24 @@
+{
+  "name": "peer-learning-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compatibility-Based Peer Learning Platform (Working-V1 Monorepo)",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w @plp/backend",
+    "dev:frontend": "npm run dev -w @plp/frontend",
+    "build": "npm run build -w @plp/shared && npm run build -w @plp/backend && npm run build -w @plp/frontend",
+    "typecheck": "npm run build -w @plp/shared && npm run typecheck -w @plp/shared && npm run typecheck -w @plp/backend && npm run typecheck -w @plp/frontend",
+    "test": "npm run build -w @plp/shared && npm run test -w @plp/shared && npm run test -w @plp/backend",
+    "test:prototype": "node prototype/test-prototype.js",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
