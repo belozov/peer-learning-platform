@@ -44,13 +44,13 @@
 ### Batch 4: Milestone Demonstration Prototype
 | Task ID | Task Title | Priority | Deadline | Dependencies | Status | Expected Outcome & Acceptance Criteria | Artifact / Ref |
 | :--- | :--- | :-: | :-: | :-: | :-: | :--- | :--- |
-| [**PLP-14**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-14) | Interactive Prototype Core Journey | P0 | 2026-10-21 | PLP-5, PLP-9 | **Completed (Client-Side Prototype)** | Runnable web prototype demonstrating full journey: Community → Channel Membership → Listing → Match Calculation (`Score: 80.0 / 100`) → Scheduled Session → Active Chat → Outcome → Review → Profile. Tested via `npm test` (13/13 passed). | `prototype/*` |
+| [**PLP-14**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-14) | Interactive Prototype Core Journey | P0 | 2026-10-21 | PLP-5, PLP-9 | **Completed (Client-Side Prototype)** | Runnable web prototype demonstrating full journey: Community → Channel Membership → Listing → Match Calculation (`Score: 80.0 / 100`) → Scheduled Session → Active Chat → Outcome → Review → Profile. Tested via `node prototype/test-prototype.js` (18/18 passed). | `prototype/*` |
 | [**PLP-15**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-15) | Prototype Exception & Simulation Banners | P0 | 2026-10-22 | PLP-14 | **Completed** | Explicit UI warning banner identifying simulated in-memory state; deterministic demo clock reconciler (Fixtures A-01..A-04, A-06, S-01); outsider privacy guards. | `prototype/*` |
 
 ### Batch 5: Research Evidence, Literature & Verification Plan
 | Task ID | Task Title | Priority | Deadline | Dependencies | Status | Expected Outcome & Acceptance Criteria | Artifact / Ref |
 | :--- | :--- | :-: | :-: | :-: | :-: | :--- | :--- |
-| [**PLP-16**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-16) | Adult Learner Relevance Field Interviews | P0 | 2026-10-22 | PLP-4 | **Pending** | Conduct 3–5 interviews with adult learners ($\ge 18$); populate anonymized notes and requirement implications without fabrication. | `docs/user-research.md` |
+| [**PLP-16**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-16) | Adult Learner Relevance Field Interviews | P0 | 2027-01-15 | PLP-4 | **Pending** | Conduct 6–8 interviews with adult learners ($\ge 18$); populate anonymized notes and requirement implications without fabrication. | `docs/user-research.md` |
 | [**PLP-17**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-17) | Literature Review Matrix Expansion ($\ge 12$ sources) | P0 | 2026-10-20 | PLP-4 | **Completed** | 14 verified scholarly publications (11 peer-reviewed journal articles, 7 published 2021–2024); analysis matrix and critical synthesis connecting literature to engineering decisions. | `docs/literature-review.md` |
 | [**PLP-18**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-18) | Existing Systems Comparative Analysis | P1 | 2026-10-20 | PLP-2 | **Completed** | Matrix comparing 5 platforms (Focusmate, Tandem, Brainly, Discord, Studypool) across 10 uniform criteria (C1–C10) with access dates and official citations. | `docs/existing-systems.md` |
 | [**PLP-19**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-19) | Empirical Evaluation Protocol (RQ1–RQ3) | P1 | 2026-10-20 | PLP-5, PLP-8 | **Completed (Protocol)** | Formal within-subjects counterbalanced design comparing Chronological and Compatibility feeds across identical eligible candidates; objective metrics ($V_{\text{select}}, T_{\text{select}}, C_{\text{score}}$), adult safeguards, and limitations. | `docs/evaluation-plan.md` |
@@ -61,6 +61,19 @@
 | [**PLP-20**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-20) | Supervisor Review Package Compilation | P0 | 2026-10-20 | PLP-1..PLP-19 | **In Progress** | Coherent review package submitted to Aigerim Kydyrbekova; transparently flags pending field data. | `docs/supervisor-review-package.md` |
 | [**PLP-21**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-21) | Supervisor Feedback Logging & Revisions | P0 | 2026-10-23 | PLP-20 | **Pending** | Record genuine comments received from supervisor and implement agreed-upon modifications. | `docs/supervisor-log.md` |
 | [**PLP-22**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-22) | Repository Milestone Verification | P0 | 2026-10-24 | PLP-21 | **Pending** | Audit all documentation links, verify zero credentials committed, and tag milestone submission if confirmed. | Git baseline audit |
+
+### Post-Review Planned Workstream (To Be Created in YouTrack Cloud)
+*(The items below are planned backlog entries derived from the supervisor review plan and are **not yet created** as YouTrack issue IDs.)*
+
+| Planned Ref | Workstream | Priority | Target Window | Dependencies | Deliverable |
+| :--- | :--- | :-: | :-: | :-: | :--- |
+| `PLAN-REV-1` | Monthly Gantt Chart & Schedule Sync | P0 | Dec 2026 | PLP-20 | `diagrams/src/gantt.mmd`, synced docs |
+| `PLAN-REV-2` | Regular Conventional Commit Cadence | P0 | Continuous | PLP-22 | Meaningful task-linked commits |
+| `PLAN-REV-3` | Mathematical Model Justification & Sensitivity Analysis | P1 | Dec 2026 – Jan 2027 | PLP-8, PLP-17 | Literature update, `sensitivity_analysis.py`, report |
+| `PLAN-REV-4` | Adult Relevance Evidence Synthesis (6–8 interviews) | P1 | Dec 2026 – Jan 2027 | PLP-16 | Anonymized summary & requirements mapping |
+| `PLAN-REV-5` | Working-V1 Full-Stack Implementation | P0 | Dec 2026 – Mar 2027 | PLP-12, PLP-13 | Monorepo, PostgreSQL, Auth, Matching, Locking, WS, React |
+| `PLAN-REV-6` | Data Privacy Policy & Lifecycle Implementation | P0 | Dec 2026 – Mar 2027 | PLP-7, PLP-12 | `docs/data-privacy.md`, privacy module & retention worker |
+| `PLAN-REV-7` | Adult-Only (18+) Target Audience Alignment | P0 | Dec 2026 | PLP-2 | Updated scope across README & core docs |
 
 ---
 

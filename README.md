@@ -78,8 +78,8 @@ The project explicitly delineates two distinct delivery phases:
 | **Project Proposal & Scope** | **Drafted** | Complete baseline in `docs/project-proposal.md` & `docs/project-scope.md`. |
 | **Requirements Specification** | **Drafted (Revised)** | FR-01..19, NFR-01..08, access matrix, session lifecycle, privacy lifecycle, and compatibility rules specified. |
 | **Review Resolution Report** | **Drafted (Revised)** | Itemized resolution of Astra reviews 1, 2, and 3 in `docs/review-resolution.md`. |
-| **Architectural Diagrams** | **Completed (Draft exports)** | System Context, Use Case, and Component designs in `diagrams/src/` and `diagrams/exports/`. |
-| **Interactive Prototype** | **Delivered (Simulation)** | Complete client-side prototype in `prototype/`; 13/13 automated test suites pass on `app.js`. |
+| **Architectural Diagrams** | **Completed (Draft exports + Gantt)** | System Context, Use Case, and Component designs plus monthly Gantt source (`diagrams/src/gantt.mmd`). |
+| **Interactive Prototype** | **Delivered (Simulation)** | Complete client-side prototype in `prototype/`; 18/18 automated tests pass on `app.js`. |
 | **Literature Review** | **Completed (14 sources)** | 14 verified scholarly works (11 peer-reviewed journal articles, 7 recent 2021–2024) in `docs/literature-review.md`. |
 | **Existing Systems Comparison** | **Completed** | 5 systems compared across 10 uniform criteria (C1–C10) with access dates in `docs/existing-systems.md`. |
 | **Technology Comparison** | **Completed (Revised)** | 4 decisions compared with official citations and prototype/V1 separation in `docs/technology-comparison.md`. |
@@ -101,6 +101,28 @@ The project explicitly delineates two distinct delivery phases:
 - **Backend**: Node.js + Express 5 (TypeScript) — modular monolithic architecture supporting the Shared Lock Protocol (`SELECT FOR UPDATE`).
 - **Database**: PostgreSQL 16 — relational consistency, check constraints, GIN array indexing, and row-level locking for concurrent acceptance.
 - **Real-Time Communication**: WebSocket (`ws` / RFC 6455) — full-duplex session chat with immediate connection-state lifecycle detection and 60s grace buffer.
+
+### 5.3 Monthly Project Schedule (Dec 2026 – Jun 2027)
+
+Full Mermaid Gantt source with dependencies is maintained in [`diagrams/src/gantt.mmd`](diagrams/src/gantt.mmd).
+
+| Workstream | Dec | Jan | Feb | Mar | Apr | May | Jun |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Documentation remediation (18+ scope, Gantt, privacy) | ■ | ■ | | | | | |
+| Adult discovery interviews (6–8, PLP-16) | ■ | ■ | | | | | |
+| Mathematical model justification & sensitivity analysis | ■ | ■ | | | | | |
+| PostgreSQL schema & migrations | ■ | ■ | | | | | |
+| Backend API & JWT auth | | ■ | ■ | | | | |
+| Matching engine & atomic booking | | ■ | ■ | | | | |
+| React frontend integration | | ■ | ■ | ■ | | | |
+| WebSockets, accounting & Midnight Ledger | | | ■ | ■ | | | |
+| Integration, E2E & concurrency testing | | | ■ | ■ | | | |
+| Pilot study (PLP-19) | | | | ■ | | | |
+| Main controlled experiment (10–20 adults) | | | | ■ | ■ | | |
+| Statistical & SUS analysis | | | | | ■ | | |
+| Thesis writing & diagram updates | | | ■ | ■ | ■ | ■ | |
+| Pre-defense | | | | | | ■ | |
+| Final defense | | | | | | | ■ |
 
 ---
 

@@ -1,0 +1,38 @@
+gantt
+    title Peerly — Diploma Project Schedule (Oct 2026 – Jun 2027)
+    dateFormat  YYYY-MM-DD
+    axisFormat  %b %Y
+    todayMarker off
+
+    section Completed Baseline (Oct 2026)
+    Scope, Governance & Proposal (PLP-1..PLP-4)        :done, b1, 2026-10-18, 2026-10-19
+    Requirements & Lifecycle Spec (PLP-5..PLP-8)       :done, b2, 2026-10-18, 2026-10-20
+    Architecture & Tech Comparison (PLP-9..PLP-13)     :done, b3, 2026-10-18, 2026-10-20
+    Interactive Prototype (PLP-14..PLP-15)             :done, b4, 2026-10-19, 2026-10-21
+    Literature, Systems & Eval Protocol (PLP-17..PLP-19):done, b5, 2026-10-19, 2026-10-21
+    Review Package & Pre-Defense 1 Tag (PLP-20)        :done, b6, 2026-10-20, 2026-10-21
+    Evaluation Feed Hardening (PLP-19)                 :done, b7, 2026-12-22, 2026-12-24
+
+    section Remediation & Research (Dec 2026 – Jan 2027)
+    Documentation, 18+ Scope, Gantt & Privacy          :active, r1, 2026-12-22, 2027-01-08
+    Adult Discovery Interviews (6-8, PLP-16)           :r2, 2026-12-24, 2027-01-15
+    Model Justification & Sensitivity Analysis         :r3, 2026-12-26, 2027-01-18
+
+    section Working-V1 Engineering (Dec 2026 – Mar 2027)
+    Monorepo Scaffold & Docker PostgreSQL              :done, e0, 2026-12-23, 2026-12-24
+    PostgreSQL Schema & Migrations                     :e1, after e0, 2027-01-15
+    Backend API & JWT Auth                             :e2, after e1, 2027-02-05
+    Matching Engine & Atomic Booking (Shared Locks)    :e3, after e2, 2027-02-20
+    React Frontend Integration                         :e4, 2027-01-15, 2027-03-10
+    WebSocket Chat, Time Accounting & Midnight Ledger  :e5, after e3, 2027-03-12
+    Integration, E2E & Concurrency Testing             :e6, after e5, 2027-03-22
+
+    section Empirical Evaluation (Mar – Apr 2027)
+    Technical Pilot Study (PLP-19)                     :ev1, after e6, 2027-03-29
+    Main Controlled Study (10-20 Adults)               :ev2, after ev1, 2027-04-18
+    Statistical & SUS Analysis                         :ev3, after ev2, 2027-04-28
+
+    section Thesis & Defense (Feb – Jun 2027)
+    Thesis Writing & Diagram Updates                   :t1, 2027-02-15, 2027-05-15
+    Pre-Defense & Final Revisions                      :t2, after t1, 2027-05-28
+    Final Diploma Defense                              :milestone, t3, 2027-06-15, 0d
