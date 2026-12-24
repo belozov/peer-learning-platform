@@ -81,3 +81,19 @@ The following features are formally excluded from the project:
 - Commercial monetization (paid tutoring, teacher certification, creator tips, payment gateways).
 - Cloud file storage and arbitrary binary attachment hosting.
 - Microservices infrastructure (a single deployable modular monolith is enforced).
+
+---
+
+## 8. Updated Project Schedule (Oct 2026 – Jun 2027)
+
+Dates below are synchronized directly with the single source of truth [`diagrams/src/gantt.mmd`](../diagrams/src/gantt.mmd) and linked to [`docs/youtrack-tasks.md`](youtrack-tasks.md):
+
+| Phase / Workstream | Dates (`gantt.mmd`) | Primary Deliverables | Linked Tasks |
+| :--- | :--- | :--- | :--- |
+| **Completed Baseline** | 18 Oct – 24 Dec 2026 | Requirements, architecture, literature review, prototype, Pre-Defense 1 package, feed hardening (`PLP-19`) | `PLP-1`–`PLP-20` |
+| **Remediation & Research** | 22 Dec 2026 – 18 Jan 2027 | 18+ scope, Gantt & privacy docs (by 8 Jan); 6–8 adult interviews (by 15 Jan); model justification & sensitivity analysis (by 18 Jan) | `PLP-16`, `PLP-21` + planned `PLAN-REV-*` |
+| **Monorepo & PostgreSQL** | 23 Dec 2026 – 15 Jan 2027 | Monorepo scaffold & Docker PostgreSQL (done 24 Dec); schema & migrations (by 15 Jan) | Planned Working-V1 tasks |
+| **Backend, Matching & Booking** | 15 Jan – 20 Feb 2027 | Backend API & JWT auth (by 5 Feb); matching engine & atomic booking with Shared Locks (by 20 Feb) | Planned Working-V1 tasks |
+| **React, WebSockets & Ledger** | 15 Jan – 12 Mar 2027 | React frontend integration (by 10 Mar); WebSocket chat, time accounting & Midnight Ledger (by 12 Mar) | Planned Working-V1 tasks |
+| **Testing & Empirical Evaluation** | 12 Mar – 28 Apr 2027 | Integration/E2E/concurrency tests (by 22 Mar); technical pilot (by 29 Mar); main controlled study with 10–20 adults (by 18 Apr); statistical & SUS analysis (by 28 Apr) | `PLP-19` + planned QA/eval tasks |
+| **Thesis & Defense** | 15 Feb – 15 Jun 2027 | Thesis writing & diagram updates (by 15 May); pre-defense & final revisions (by 28 May); final diploma defense (15 Jun 2027) | Planned defense tasks |
