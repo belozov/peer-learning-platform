@@ -18,7 +18,7 @@ As an individual diploma project, all engineering, research, and documentation r
 - **Architectural & Data Design**: Modeling system context, use case scenarios, component architecture, and the relational schema.
 - **Algorithm Design**: Formulating the explainable multi-attribute compatibility scoring algorithm ($Score = 100(0.40T + 0.35G + 0.25L)$) and eligibility constraints.
 - **Prototype & Frontend/Backend Development**: Building the interactive milestone prototype and subsequent full-stack implementation.
-- **User Research & Empirical Evaluation**: Conducting 3–5 preliminary discovery interviews with adult learners ($\ge 18$) and designing the controlled evaluation experiment comparing compatibility ranking against chronological browsing.
+- **User Research & Empirical Evaluation**: Conducting 6–8 preliminary discovery interviews with adult learners ($\ge 18$) and designing the controlled evaluation experiment comparing compatibility ranking against chronological browsing.
 - **Project Management**: Maintaining Git revision hygiene, task traceability, and documentation integrity.
 
 ---
@@ -34,10 +34,12 @@ However, existing collaborative channels present distinct logistical hurdles:
 
 ---
 
-## 4. Target Users
-1. **University Students**: Engineering and computer science students seeking collaborative problem-solving, code practice, and exam preparation.
-2. **Secondary School Students**: Learners working on foundational mathematics and language proficiency *(Note: Initial user research and prototype evaluations are bounded strictly to adult learners $\ge 18$; school student recruitment is deferred pending formal ethical procedures)*.
-3. **Adult Independent Learners**: Career-transitioners and working professionals needing structured, time-bounded study blocks.
+## 4. Target Users (V1 Scope: 18+)
+The platform is designed for university students and independent adult learners aged 18 and above who seek compatible partners for structured one-to-one study sessions:
+1. **University Students (18+)**: Engineering and computer science students seeking collaborative problem-solving, code practice, and exam preparation.
+2. **Adult Independent Learners (18+)**: Career-transitioners and working professionals needing structured, time-bounded study blocks.
+
+*Future Work*: Secondary school students (under 18) are explicitly **outside V1 scope** and deferred to Future Work requiring a separate ethical review, child-protection design, and parental-consent protocol.
 
 Initial topic communities focus on **Python**, **English**, and **Mathematics**.
 
@@ -60,7 +62,7 @@ Design, build, and evaluate a web-based peer learning platform that enables lear
 ## 6. Expected Outcomes
 1. **Requirements & Architectural Specification**: Fully documented functional (FR-01 to FR-19) and non-functional (NFR-01 to NFR-07) specifications, entity relationship definitions, and UML/Mermaid diagrams.
 2. **Interactive Demonstration Artifact**: A functional client prototype demonstrating the core partner-matching journey and critical exception screens (e.g., no matches, allowance exhausted, cancellation).
-3. **Empirical User Research Dataset**: Documented anonymized notes from 3–5 discovery interviews with adult learners highlighting actual friction points and verifying requirement assumptions.
+3. **Empirical User Research Dataset**: Documented anonymized notes from 6–8 discovery interviews with adult learners (18+) highlighting actual friction points and verifying requirement assumptions.
 4. **Validated Evaluation Framework**: A repeatable evaluation protocol designed to test RQ1 (selection suitability), RQ2 (explanation comprehensibility), and RQ3 (interaction error rate).
 5. **Traceable Git & Task History**: An organized repository mapped directly to prioritized project tasks.
 

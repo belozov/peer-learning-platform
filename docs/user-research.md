@@ -3,10 +3,10 @@
 ## 1. Relevance Research Protocol
 
 ### 1.1 Methodology and Purpose
-To satisfy university requirements for **Evidence of Relevance**, this study designs qualitative semi-structured discovery interviews with 3–5 target learners. The investigation focuses on identifying friction points in self-directed study partner discovery, evaluating the necessity of structured compatibility filters, and identifying privacy expectations.
+To satisfy university requirements for **Evidence of Relevance**, this study designs qualitative semi-structured discovery interviews with 6–8 adult target learners ($\ge 18$). The investigation focuses on identifying friction points in self-directed study partner discovery, evaluating the necessity of structured compatibility filters, and identifying privacy expectations.
 
 ### 1.2 Ethics, Consent & Participant Boundaries
-- **Adult-Only Initial Research Boundary (Safeguard)**: While the platform's broader product vision includes secondary students, **all initial discovery interviews and prototype evaluation sessions are strictly restricted to adult participants ($\ge 18\text{ years of age}$)**. Any future empirical research involving minors requires formal institutional ethical review and parental consent procedures.
+- **Adult-Only V1 Scope & Research Boundary**: V1 of the platform is designed strictly for university students and independent adult learners aged 18 and above. **All discovery interviews and evaluation sessions are strictly restricted to adult participants ($\ge 18\text{ years of age}$)**. Secondary school students are deferred to Future Work and excluded unless a separate study obtains formal institutional ethical review and parental consent procedures.
 - **Voluntary & Informed Consent**: Participants are informed that participation is voluntary, that they may withdraw at any time, and that responses are anonymized.
 - **Data Handling**: Personal identifiers (names, emails) are excluded from project records and replaced with unique codes (`P-01`, `P-02`, etc.). Recorded quotations require explicit participant consent.
 - **Epistemological Separation**: Findings are strictly divided into three tiers:

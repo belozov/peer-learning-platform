@@ -3,6 +3,8 @@
 ## 1. System Vision and Core Purpose
 The project develops a web-based peer learning platform aimed at connecting self-directed learners for focused, one-to-one study sessions. Rather than providing automated tutoring or open generic chat forums, this system addresses the coordination problem through **explainable multi-attribute matching** based on structured criteria: topic tags, normalized goals, self-reported knowledge levels, language proficiency, and complete time availability overlap.
 
+> **Target Audience (V1 Scope — 18+)**: The platform is designed for university students and independent adult learners aged 18 and above who seek compatible partners for structured one-to-one study sessions. Secondary school students (under 18) are excluded from V1 and deferred to Future Work subject to separate research and formal ethical approval.
+
 ---
 
 ## 2. Delivery Boundary Separation
