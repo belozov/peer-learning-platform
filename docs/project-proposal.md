@@ -60,7 +60,7 @@ Design, build, and evaluate a web-based peer learning platform that enables lear
 ---
 
 ## 6. Expected Outcomes
-1. **Requirements & Architectural Specification**: Fully documented functional (FR-01 to FR-19) and non-functional (NFR-01 to NFR-07) specifications, entity relationship definitions, and UML/Mermaid diagrams.
+1. **Requirements & Architectural Specification**: Fully documented functional (FR-01 to FR-19) and non-functional (NFR-01 to NFR-08) specifications, entity relationship definitions, and UML/Mermaid diagrams.
 2. **Interactive Demonstration Artifact**: A functional client prototype demonstrating the core partner-matching journey and critical exception screens (e.g., no matches, allowance exhausted, cancellation).
 3. **Empirical User Research Dataset**: Documented anonymized notes from 6–8 discovery interviews with adult learners (18+) highlighting actual friction points and verifying requirement assumptions.
 4. **Validated Evaluation Framework**: A repeatable evaluation protocol designed to test RQ1 (selection suitability), RQ2 (explanation comprehensibility), and RQ3 (interaction error rate).

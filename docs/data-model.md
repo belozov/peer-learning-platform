@@ -55,7 +55,8 @@ Represents platform accounts across all roles (FR-01, FR-15).
 | `timezone` | `VARCHAR(64)` | `NOT NULL DEFAULT 'UTC'` | User local IANA timezone string. |
 | `role` | `VARCHAR(32)` | `NOT NULL DEFAULT 'learner'` | System role: `'learner'`, `'admin'`. |
 | `privacy_show_partners`| `BOOLEAN` | `NOT NULL DEFAULT FALSE` | Default-private partner visibility toggle. |
-| `account_status` | `VARCHAR(32)` | `NOT NULL DEFAULT 'active'` | State: `'active'`, `'suspended'`, `'banned'`.|
+| `account_status` | `VARCHAR(32)` | `NOT NULL DEFAULT 'active' CHECK (account_status IN ('active', 'suspended', 'banned', 'deleted'))` | State: `'active'`, `'suspended'`, `'banned'`, `'deleted'`.|
+| `deleted_at` | `TIMESTAMPTZ` | `NULL` | Account deletion / anonymization instant. |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Account registration instant. |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Profile modification instant. |
 
@@ -326,3 +327,19 @@ CREATE INDEX idx_usage_user_utc_date ON usage_ledgers(user_id, utc_date);
 -- 7. Moderation block suppression index
 CREATE INDEX idx_blocks_lookup ON user_blocks(blocker_id, blocked_id);
 ```
+
+---
+
+## 4. Account Deletion, Anonymization & Retention Handling
+
+To satisfy **NFR-08** and the full data lifecycle defined in [`docs/data-privacy.md`](data-privacy.md), Working-V1 avoids naive cascading deletion of `users` rows where counterparty history must remain intact:
+
+- **Tombstone Anonymization**: Rather than hard-deleting a `users` record referenced by `study_sessions`, `usage_ledgers`, `session_outcomes`, or `peer_reviews`, account deletion sets `account_status = 'deleted'`, `display_name = 'Deleted User'`, replaces `email` with `deleted_<uuid>@deleted.invalid`, rotates `password_hash` to an unusable random token, and clears `bio` and `avatar_url`.
+- **Direct Personal Cleanup**: Records in `learning_preferences`, `availability_slots`, `channel_memberships`, `friendships`, and pending `listing_responses` are deleted directly; any `open` `study_listings` are cancelled.
+- **Proposed Retention Jobs (`packages/backend/src/workers/`)**:
+  - `session_messages`: hard-deleted **90 days** after `study_sessions.ended_at`, excluding sessions linked to an unresolved `moderation_reports` row.
+  - Inactive accounts: notified after **12 months** of inactivity prior to deactivation/anonymization.
+  - Session history & `usage_ledgers`: anonymized or purged after **12 months** per finalized policy.
+  - Technical logs: rotated and deleted after **30 days**.
+
+*(Retention periods are project design proposals pending final legal verification against Kazakhstan Law No. 94-V before public deployment.)*

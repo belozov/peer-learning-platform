@@ -8,7 +8,7 @@ To satisfy university requirements for **Evidence of Relevance**, this study des
 ### 1.2 Ethics, Consent & Participant Boundaries
 - **Adult-Only V1 Scope & Research Boundary**: V1 of the platform is designed strictly for university students and independent adult learners aged 18 and above. **All discovery interviews and evaluation sessions are strictly restricted to adult participants ($\ge 18\text{ years of age}$)**. Secondary school students are deferred to Future Work and excluded unless a separate study obtains formal institutional ethical review and parental consent procedures.
 - **Voluntary & Informed Consent**: Participants are informed that participation is voluntary, that they may withdraw at any time, and that responses are anonymized.
-- **Data Handling**: Personal identifiers (names, emails) are excluded from project records and replaced with unique codes (`P-01`, `P-02`, etc.). Recorded quotations require explicit participant consent.
+- **Data Handling**: Personal identifiers (names, emails) are excluded from project records and replaced with unique codes (`P-01`, `P-02`, etc.). Recorded quotations require explicit participant consent. See [`docs/data-privacy.md`](data-privacy.md) §9 for full research data protection and retention rules.
 - **Epistemological Separation**: Findings are strictly divided into three tiers:
   1. *Direct Observations / Permitted Quotations*: Verbatim or near-verbatim factual statements made by the interviewee.
   2. *Analyst Interpretations*: Theoretical inferences drawn regarding underlying learner needs.

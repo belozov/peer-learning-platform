@@ -204,3 +204,12 @@ To prevent reputation manipulation or review spam via zero-duration sessions:
 | **A-06: Seconds without rounding** | Start 14:00:00; authorized manual end 14:00:31. | Charge exactly 31 seconds each. No rounding to 60 seconds. |
 | **A-07: Retry** | Finalize A-02 twice, including concurrent requests. | Four ledger rows total: two participants × two positive-day segments. Repeated calls return the same final state and charges. |
 | **S-01: Non-rounded short session** | The 31-second session in A-06. | Produces two 31-second ledger rows, a session duration of 31, and no review eligibility ($31 < 300$). Its daily charge is not rounded to one minute. |
+
+---
+
+## 8. Archive Retention & Privacy Lifecycle
+
+Ended sessions, read-only chat transcripts (`session_messages`), and `usage_ledgers` follow the retention and anonymization schedule specified in [`docs/data-privacy.md`](data-privacy.md):
+- **Chat Messages**: Proposed **90-day** retention after session end (held only if linked to an unresolved `moderation_reports` case).
+- **Session History & Ledgers**: Proposed **12-month** retention followed by anonymization or deletion.
+- **Deleted Counterparty**: Deleting one participant's account anonymizes their `users` record (`"Deleted User"`) without altering the other participant's finalized duration or ledger totals.

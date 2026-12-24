@@ -70,7 +70,7 @@ This document records the architectural, methodological, and scoping decisions f
 - **Status**: Confirmed
 - **Context**: Academic committees assess whether requirements and architecture are sound, but specific taxonomic naming conventions or internal relational table counts are engineering implementation details.
 - **Decision**:
-  - Requirement IDs (FR-01 to FR-19, NFR-01 to NFR-07) and relational database entities are defined as internal specification choices chosen for traceability, not rigid university requirements.
+  - Requirement IDs (FR-01 to FR-19, NFR-01 to NFR-08) and relational database entities are defined as internal specification choices chosen for traceability, not rigid university requirements.
   - Database schema is derived directly from requirements without forcing an arbitrary entity count.
 - **Consequences**: Prevents conflating internal engineering taxonomy with mandatory institutional directives.
 
@@ -100,3 +100,14 @@ This document records the architectural, methodological, and scoping decisions f
   - Require both participants to approve the exact same version (`approved_version_a = version AND approved_version_b = version`) under a version-safe optimistic locking protocol (`expected_version`).
   - Edits increment the version and invalidate previous approvals; stale write/confirmation attempts return HTTP 409 Conflict.
 - **Consequences**: Guarantees mutual agreement on reported topics without races, while explicitly clarifying that outcome confirmation reflects consensus on reported topics rather than objective proof of mastery.
+
+---
+
+## DEC-010: Personal Data Lifecycle, Retention & Account Anonymization
+- **Status**: Proposed (pending legal review before public deployment)
+- **Context**: A privacy matrix alone does not define what happens to personal data over time or when a user requests account deletion. Hard-deleting a `users` row directly would break referential integrity and alter counterparties' verified session counts and ledgers.
+- **Decision**:
+  - Maintain a dedicated lifecycle specification in [`docs/data-privacy.md`](data-privacy.md) aligned with Kazakhstan Law No. 94-V and GDPR-inspired minimization principles.
+  - Use **tombstone anonymization** for deleted `users` rows (`display_name = 'Deleted User'`, scrubbed email/bio/avatar/password hash) while hard-deleting auxiliary personal tables (`learning_preferences`, `availability_slots`, `friendships`, `channel_memberships`).
+  - Define proposed retention limits: 90 days for `session_messages` (unless under active moderation hold), 30 days for technical logs, 12 months for inactive accounts and session histories.
+- **Consequences**: Balances user erasure rights with ledger and counterparty-history integrity; requires implementation of `packages/backend/src/modules/privacy/` and retention workers (`packages/backend/src/workers/`) during Working-V1.
