@@ -76,7 +76,7 @@ The project explicitly delineates two distinct delivery phases:
 | Deliverable Area | Current Status | Notes / Evidence |
 | :--- | :--- | :--- |
 | **Project Proposal & Scope** | **Drafted** | Complete baseline in `docs/project-proposal.md` & `docs/project-scope.md`. |
-| **Requirements Specification** | **Drafted (Revised)** | FR-01..19, NFR-01..07, access matrix, session lifecycle, and compatibility rules specified. |
+| **Requirements Specification** | **Drafted (Revised)** | FR-01..19, NFR-01..08, access matrix, session lifecycle, privacy lifecycle, and compatibility rules specified. |
 | **Review Resolution Report** | **Drafted (Revised)** | Itemized resolution of Astra reviews 1, 2, and 3 in `docs/review-resolution.md`. |
 | **Architectural Diagrams** | **Completed (Draft exports)** | System Context, Use Case, and Component designs in `diagrams/src/` and `diagrams/exports/`. |
 | **Interactive Prototype** | **Delivered (Simulation)** | Complete client-side prototype in `prototype/`; 13/13 automated test suites pass on `app.js`. |
@@ -120,8 +120,9 @@ All primary project artifacts are maintained in the [`docs/`](docs/) directory u
 
 - [Project Proposal](docs/project-proposal.md): Complete academic proposal, aim, objectives, and problem background.
 - [Project Scope & Boundaries](docs/project-scope.md): Detailed functional boundaries, limits, and milestone definitions.
-- [Requirements Specification](docs/requirements-spec.md): Complete functional (FR-01..19) and non-functional (NFR-01..07) catalog with two-tier acceptance criteria.
+- [Requirements Specification](docs/requirements-spec.md): Complete functional (FR-01..19) and non-functional (NFR-01..08) catalog with two-tier acceptance criteria.
 - [Access Control Matrix](docs/access-matrix.md): RBAC and ReBAC permissions matrix, friend relationship definitions, and password hash privacy.
+- [Personal Data Privacy & Lifecycle Policy](docs/data-privacy.md): Personal data inventory, retention schedule, tombstone anonymization, user rights, and 18+ research safeguards.
 - [Session Lifecycle & Accounting](docs/session-lifecycle.md): State machine, wall-clock timekeeping, 60s grace period, 180m daily allowance, and UTC day boundaries.
 - [Compatibility Rules & Scoring](docs/compatibility-rules.md): Deterministic compatibility formula ($T, G, L$), hard eligibility filters, edge cases, and human-readable explanations.
 - [Review Resolution Report](docs/review-resolution.md): Itemized resolution of Astra reviews 1, 2, and 3.

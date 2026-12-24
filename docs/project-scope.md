@@ -15,7 +15,7 @@ To ensure academic rigor, defensibility, and feasible engineering, the project m
 flowchart TD
     subgraph Milestone["Immediate University Milestone (Target: 20–24 October 2026)"]
         M1["Domain Analysis & Verified Literature Baseline"]
-        M2["Formal Requirements (FR-01..19, NFR-01..07)"]
+        M2["Formal Requirements (FR-01..19, NFR-01..08)"]
         M3["Architectural Designs (Context, Use Case, Component)"]
         M4["Interactive Prototype with Explicit Simulation Banners"]
         M5["Controlled Evaluation Protocol & Interview Guides"]
@@ -123,7 +123,7 @@ To satisfy the university requirements for **Existing System Comparison** (evalu
 | :--- | :--- | :--- |
 | **Submission Deadline (24 Oct)** | Institutional Milestone | Stated university milestone; designation as "Pre-defense 1" pending formal confirmation. |
 | **Supervisor Review (20 Oct)** | Working Operational Target | Target package date agreed upon to incorporate supervisor feedback prior to the 24 Oct milestone. |
-| **FR-01..19 / NFR-01..07 Numbering** | Specification Choice | Internal taxonomic numbering chosen for traceability across requirements, tests, and YouTrack tasks. |
+| **FR-01..19 / NFR-01..08 Numbering** | Specification Choice | Internal taxonomic numbering chosen for traceability across requirements, tests, and YouTrack tasks. |
 | **Relational Database Entities** | Specification Choice | Derived directly from requirements; not constrained to an arbitrary count. |
 | **180-Minute Daily Study Allowance** | Confirmed Requirement | Confirmed maximum daily study time per free learner across sessions. |
 | **Previous Partners Private by Default**| Confirmed Requirement | Confirmed privacy boundary; exposed only via explicit user opt-in. |

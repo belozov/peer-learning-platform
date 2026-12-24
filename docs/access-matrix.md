@@ -127,3 +127,9 @@ Blocking stops future contact, not access to a participant’s existing records:
 3. **Archive Access**: Both participants retain read-only access to their shared session archive after blocking. Other learners and friends have no access. Administrators may access relevant chat evidence only through an active moderation report filed by a participant.
 4. **Outcomes & Reviews**: Blocking disables new shared-outcome edits and confirmations between the pair. Existing outcomes remain readable. Reporting remains available. Eligible post-session reviews remain governed by FR-13 and do not reopen chat.
 5. **Future Discovery & Contact**: Listings authored by either party are suppressed from search feeds. Future acceptance, responses, friendship requests, and session messages between them are strictly prohibited.
+
+### 3.2 Deleted / Anonymized Accounts & Retention Access
+Full lifecycle and retention rules are maintained in [`docs/data-privacy.md`](data-privacy.md):
+- **Deleted Account Tombstone**: Cannot authenticate (`401 Unauthorized`). Public and counterparty views display `"Deleted User"` with no email, bio, avatar, preferences, or availability exposed.
+- **Preserved Counterparty Archives**: Active participants retain read-only access to their own shared session archive until retention expiry (`session_messages`: proposed 90 days; history: proposed 12 months), subject to active moderation holds.
+- **Account Export & Deletion**: Restricted strictly to `Self (Owner)` (`GET /api/v1/users/me/export`, `DELETE /api/v1/users/me`). No other learner or friend may access or trigger deletion.
