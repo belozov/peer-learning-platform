@@ -157,8 +157,24 @@ All primary project artifacts are maintained in the [`docs/`](docs/) directory u
 - [Empirical Evaluation Protocol](docs/evaluation-plan.md): RQ1–RQ3 protocol, counterbalanced design, and adult ethical safeguards.
 - [Submission Checklist & Compliance Register](docs/submission-checklist.md): University evaluation criteria and artifact audit status.
 - [Architectural Decision Records (ADR)](docs/project-decisions.md): Rationales for technology and algorithmic selections.
+- [Parallel development plan (RU)](docs/development-plan.ru.md) — worktree ownership, handoffs, checkpoints and acceptance tests.
+- [Matching proposals (RU)](docs/peer-matching-options.ru.md) and [isolated topic search demo](docs/examples/local-topics/README.md) — experimental, outside the V1 application.
 - [YouTrack Task Backlog](docs/youtrack-tasks.md): Traceable task definitions with dependencies, risks, and supervisor checkpoints.
 - [User Research Protocol](docs/user-research.md): Semi-structured interview protocol and adult consent template.
+- [Supervisor Feedback Log](docs/supervisor-log.md): Academic supervisor meetings and feedback tracking.
+- [Supervisor Review Package](docs/supervisor-review-package.md): Overview of deliverables compiled for supervisor review.
+- [Supervisor Review Report](docs/supervisor-review-report.md): Narrative review report source (exported locally to `submissions/supervisor-review/`).
+- [Week 1 Initial Documentation (Archive)](docs/archive/week1-initial-documentation.md): Archived Week 1 thesis metadata and initial planning draft.
+- [PR #2 Description (Archive)](docs/archive/pr_body.md): Archived pull request summary for Pre-Defense 1.
+
+### Repository Layout
+- `packages/`: Working-V1 TypeScript monorepo (`shared`, `backend`, `frontend`).
+- `prototype/`: Interactive static HTML/CSS/JS demonstration prototype.
+- `docs/`: Markdown specifications, research, evaluation protocols, and `docs/archive/`.
+- `diagrams/`: Mermaid sources (`diagrams/src/`) and rendered exports (`diagrams/exports/`).
+- `scripts/`: `db/` (PostgreSQL test DB init), `reports/` (report/figure generators), and `youtrack/` (issue sync helpers). Set `YOUTRACK_TOKEN_FILE` to a local token file outside the repository. The two batch update scripts target the original 22 issues only and write to the live tracker.
+- `submissions/` *(local, gitignored)*: Generated `.docx`/`.pdf` university deliverables. The final PDF generator reads optional local `student.json` fields `student_id` and `email` from this directory.
+- `_archive/` *(local, gitignored)*: Old backups, diffs, one-off scripts, and raw YouTrack JSON logs.
 
 ---
 
@@ -174,7 +190,26 @@ node prototype/test-prototype.js
 ```
 Open `http://localhost:3000` in any modern web browser.
 
-### 8.2 Prototype Directory Execution
+### 8.2 Working-V1 Monorepo Execution
+```bash
+# Install workspace dependencies and build shared exports
+npm ci
+npm run build -w @plp/shared
+
+# Start PostgreSQL 16 (requires Docker Desktop)
+npm run db:up
+
+# Start backend and frontend in separate terminals (ports 4000 and 5173)
+npm run dev:backend
+npm run dev:frontend
+
+# Typecheck, test, and build all workspaces
+npm run typecheck
+npm run test
+npm run build
+```
+
+### 8.3 Prototype Directory Execution
 ```bash
 cd prototype
 
