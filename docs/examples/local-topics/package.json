@@ -1,0 +1,14 @@
+{
+  "name": "local-topics-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  },
+  "scripts": {
+    "demo": "tsx demo.ts"
+  }
+}
