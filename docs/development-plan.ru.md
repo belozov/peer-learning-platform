@@ -45,10 +45,14 @@
 
 | Роль | Следующая задача | Статус | Рабочая копия / исполнитель | Последняя проверка или блокер |
 |---|---|---|---|---|
-| A | A0 | Очередь | `.worktrees/a` · `PLP-33-shared-contracts` | — |
-| B | B0 | Очередь | `.worktrees/b` · `PLP-35-backend-foundation` | — |
-| C | C0 | Очередь | `.worktrees/c` · `PLP-36-frontend-foundation` | — |
-| D | D0 | Очередь | `.worktrees/d` · `PLP-37-matching-engine` | — |
+| A | A1 | Очередь | `.worktrees/a` · `PLP-33-shared-contracts` | A0 принято · [контракты](stage0-contracts.md), 5 тестов shared, проверены оба примера JSON |
+| B | B1 | Очередь | `.worktrees/b` · `PLP-35-backend-foundation` | B0 принято · [права и переходы](../packages/backend/src/modules/booking/README.md), 27 тестов backend |
+| C | C1 | Очередь | `.worktrees/c` · `PLP-36-frontend-foundation` | C0 принято · [демо](../packages/frontend/src/Preview.tsx), браузер 360 и 1280 px |
+| D | D1 | Очередь | `.worktrees/d` · `PLP-37-matching-engine` | D0 принято · [отчёт](verification/prototype-baseline.md), 32 проверки и 18 тестов прототипа |
+
+Этап 0 проверен локально 29.12.2026. В таблице указаны рабочие копии этапа 0. Ссылки на файлы разных ролей доступны вместе в локальной сборке `.worktrees/stage0`. Перед подключением общих типов в других ветках перенести в них согласованную версию A0.
+
+Общая сборка от `d3fec69` прошла `npm run typecheck`, `npm test`, `npm run test:prototype`, `node --test tests/study/prototype-baseline.test.mjs` и `npm run build`. В Edge проверены обе главные страницы, загрузка и ошибка, вступление во Flutter, переход к объявлениям, отклик, его состояние в профиле, отписка и экран занятий. Демо работает в памяти при запуске `npm run dev:frontend`. Проверка с API и PostgreSQL предстоит отдельно.
 
 ### Общие решения, которые A фиксирует до интеграции
 
