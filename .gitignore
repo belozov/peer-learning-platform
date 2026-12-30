@@ -51,3 +51,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 *.log
+
+# Local generated submissions, archives, and patches
+submissions/
+_archive/
+*.zip
+*.diff
+.worktrees/

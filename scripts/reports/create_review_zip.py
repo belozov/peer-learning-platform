@@ -1,7 +1,7 @@
 import os
 import zipfile
 
-OUTPUT_ZIP = r"C:\Users\QWERTY\Documents\peer-learning-platform-batch-6-review.zip"
+OUTPUT_ZIP = os.path.abspath("submissions/supervisor-review/peer-learning-platform-batch-6-review.zip")
 BASE_DIR = os.path.abspath(".")
 
 INCLUDED_DIRS = ['docs', 'diagrams', 'prototype', 'scripts']
@@ -9,12 +9,11 @@ INCLUDED_FILES = ['README.md', '.gitignore']
 
 EXCLUDED_EXTS = {'.pyc', '.pyo'}
 EXCLUDED_FILES = {'youtrack-token.txt', 'token.txt', '.DS_Store', 'Thumbs.db'}
-EXCLUDED_DIRS = {'.git', 'node_modules', '__pycache__', '.venv', 'venv'}
+EXCLUDED_DIRS = {'.git', 'node_modules', '__pycache__', '.venv', 'venv', '_archive', 'submissions'}
 
 def make_zip():
     print(f"Creating review archive at: {OUTPUT_ZIP}")
-    if os.path.exists(OUTPUT_ZIP):
-        os.remove(OUTPUT_ZIP)
+    os.makedirs(os.path.dirname(OUTPUT_ZIP), exist_ok=True)
 
     file_count = 0
     with zipfile.ZipFile(OUTPUT_ZIP, 'w', zipfile.ZIP_DEFLATED) as zf:

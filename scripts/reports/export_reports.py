@@ -555,8 +555,10 @@ def build_pdf(blocks, output_path):
 
 if __name__ == '__main__':
     md_path = os.path.abspath('docs/supervisor-review-report.md')
-    docx_path = os.path.abspath('docs/supervisor-review-report.docx')
-    pdf_path = os.path.abspath('docs/supervisor-review-report.pdf')
+    out_dir = os.path.abspath('submissions/supervisor-review')
+    os.makedirs(out_dir, exist_ok=True)
+    docx_path = os.path.join(out_dir, 'supervisor-review-report.docx')
+    pdf_path = os.path.join(out_dir, 'supervisor-review-report.pdf')
     
     with open(md_path, 'r', encoding='utf-8') as f:
         md_text = f.read()

@@ -5,9 +5,9 @@
 - **YouTrack Instance Base URL**: [https://bekzat-diploma-2027.youtrack.cloud](https://bekzat-diploma-2027.youtrack.cloud)
 - **YouTrack Project URL**: [https://bekzat-diploma-2027.youtrack.cloud/projects/PLP](https://bekzat-diploma-2027.youtrack.cloud/projects/PLP)
 - **YouTrack Project Key**: `PLP` (Project ID: `0-1`, "Peer Learning Platform")
-- **Cloud Issue Synchronization**: **Verified & Synchronized** (20 October 2026). All 22 milestone tasks (`PLP-1` through `PLP-22`) are created and mapped on YouTrack Cloud.
+- **Cloud issue snapshot** — 29 December 2026. 22 initial milestone tasks and 10 Working V1 tasks. See the [issue map](../scripts/youtrack/youtrack_issue_map.json).
 - **Remote Git Repository**: [https://github.com/belozov/peer-learning-platform](https://github.com/belozov/peer-learning-platform) (verified reachable and synchronized)
-- **GitHub Pull Request**: [https://github.com/belozov/peer-learning-platform/pull/2](https://github.com/belozov/peer-learning-platform/pull/2) (open for supervisor review)
+- **GitHub Pull Request**: [https://github.com/belozov/peer-learning-platform/pull/2](https://github.com/belozov/peer-learning-platform/pull/2) (merged milestone PR)
 - **Assignee / Owner**: Zhumirov Bekzat / Жумиров Бекзат Ерболатулы (Individual Diploma Project)
 - **Academic Supervisor**: Aigerim Kydyrbekova / Айгерим Кыдырбекова
 - **Academic Group**: SE-2416 (Software Engineering)
@@ -50,7 +50,7 @@
 ### Batch 5: Research Evidence, Literature & Verification Plan
 | Task ID | Task Title | Priority | Deadline | Dependencies | Status | Expected Outcome & Acceptance Criteria | Artifact / Ref |
 | :--- | :--- | :-: | :-: | :-: | :-: | :--- | :--- |
-| [**PLP-16**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-16) | Adult Learner Relevance Field Interviews | P0 | 2027-01-15 | PLP-4 | **Pending** | Conduct 6–8 interviews with adult learners ($\ge 18$); populate anonymized notes and requirement implications without fabrication. | `docs/user-research.md` |
+| [**PLP-16**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-16) | Adult Learner Relevance Field Interviews | P0 | 2027-01-15 | PLP-4 | **In Progress** | Conduct 6–8 interviews with adult learners ($\ge 18$); populate anonymized notes and requirement implications without fabrication. | `docs/user-research.md` |
 | [**PLP-17**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-17) | Literature Review Matrix Expansion ($\ge 12$ sources) | P0 | 2026-10-20 | PLP-4 | **Completed** | 14 verified scholarly publications (11 peer-reviewed journal articles, 7 published 2021–2024); analysis matrix and critical synthesis connecting literature to engineering decisions. | `docs/literature-review.md` |
 | [**PLP-18**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-18) | Existing Systems Comparative Analysis | P1 | 2026-10-20 | PLP-2 | **Completed** | Matrix comparing 5 platforms (Focusmate, Tandem, Brainly, Discord, Studypool) across 10 uniform criteria (C1–C10) with access dates and official citations. | `docs/existing-systems.md` |
 | [**PLP-19**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-19) | Empirical Evaluation Protocol (RQ1–RQ3) | P1 | 2026-10-20 | PLP-5, PLP-8 | **Completed (Protocol)** | Formal within-subjects counterbalanced design comparing Chronological and Compatibility feeds across identical eligible candidates; objective metrics ($V_{\text{select}}, T_{\text{select}}, C_{\text{score}}$), adult safeguards, and limitations. | `docs/evaluation-plan.md` |
@@ -58,12 +58,29 @@
 ### Batch 6: Supervisor Review Package & Milestone Tagging
 | Task ID | Task Title | Priority | Deadline | Dependencies | Status | Expected Outcome & Acceptance Criteria | Artifact / Ref |
 | :--- | :--- | :-: | :-: | :-: | :-: | :--- | :--- |
-| [**PLP-20**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-20) | Supervisor Review Package Compilation | P0 | 2026-10-20 | PLP-1..PLP-19 | **In Progress** | Coherent review package submitted to Aigerim Kydyrbekova; transparently flags pending field data. | `docs/supervisor-review-package.md` |
-| [**PLP-21**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-21) | Supervisor Feedback Logging & Revisions | P0 | 2026-10-23 | PLP-20 | **Pending** | Record genuine comments received from supervisor and implement agreed-upon modifications. | `docs/supervisor-log.md` |
-| [**PLP-22**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-22) | Repository Milestone Verification | P0 | 2026-10-24 | PLP-21 | **Pending** | Audit all documentation links, verify zero credentials committed, and tag milestone submission if confirmed. | Git baseline audit |
+| [**PLP-20**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-20) | Supervisor Review Package Compilation | P0 | 2026-10-20 | PLP-1..PLP-19 | **Done** | Coherent review package submitted to Aigerim Kydyrbekova; transparently flags pending field data. | `docs/supervisor-review-package.md` |
+| [**PLP-21**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-21) | Supervisor Feedback Logging & Revisions | P0 | 2026-10-23 | PLP-20 | **To do** | Record genuine comments received from supervisor and implement agreed-upon modifications. | `docs/supervisor-log.md` |
+| [**PLP-22**](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-22) | Repository Milestone Verification | P0 | 2026-10-24 | PLP-21 | **Done** | Audit all documentation links, verify zero credentials committed, and tag milestone submission if confirmed. | Git baseline audit |
 
-### Post-Review Planned Workstream (To Be Created in YouTrack Cloud)
-*(The items below are planned backlog entries derived from the supervisor review plan and are **not yet created** as YouTrack issue IDs.)*
+### Working V1 — first engineering tasks
+
+Snapshot from YouTrack on 29 December 2026. The tracker allocated PLP-32 after PLP-22. The setup branch is named `PLP-23` and maps to **PLP-32**. The following branches use their actual issue IDs. Role letters refer to the [parallel development plan](development-plan.ru.md). Dependencies below gate the start of work. See each issue for integration prerequisites.
+
+| Issue | Task | Role | Branch | Depends on | State |
+|---|---|---|---|---|---|
+| [PLP-32](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-32) | Project organization and parallel development setup | A | `PLP-23` | — | In Progress |
+| [PLP-33](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-33) | Shared contracts and integration baseline | A | `PLP-33-shared-contracts` | — | To do |
+| [PLP-34](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-34) | PostgreSQL schema and test isolation | A | `PLP-34-database-schema` | PLP-33 | To do |
+| [PLP-35](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-35) | Backend domain foundation | B | `PLP-35-backend-foundation` | — | To do |
+| [PLP-36](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-36) | Frontend foundation and navigation | C | `PLP-36-frontend-foundation` | — | To do |
+| [PLP-37](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-37) | Explainable matching engine and baseline tests | D | `PLP-37-matching-engine` | — | To do |
+| [PLP-38](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-38) | Authentication, preferences and availability | A | `PLP-38-authentication` | PLP-34 | To do |
+| [PLP-39](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-39) | Communities, channels and posts | B | `PLP-39-communities-channels` | PLP-33, PLP-35 | To do |
+| [PLP-40](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-40) | Home feed and channel interface | C | `PLP-40-home-feed` | PLP-33, PLP-36 | To do |
+| [PLP-41](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-41) | Learning profile and active listings | C | `PLP-41-user-profile` | PLP-33, PLP-36 | To do |
+
+### Post-Review Planned Workstream
+*PLAN-REV codes are planning references. The first engineering issues for PLAN-REV-5 are listed above.*
 
 | Planned Ref | Workstream | Priority | Target Window | Dependencies | Deliverable |
 | :--- | :--- | :-: | :-: | :-: | :--- |

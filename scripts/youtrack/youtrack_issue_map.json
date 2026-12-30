@@ -130,5 +130,65 @@
     "idReadable": "PLP-22",
     "summary": "PLP-22: Repository Milestone Verification",
     "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-22"
+  },
+  {
+    "task_id": "PLP-32",
+    "idReadable": "PLP-32",
+    "summary": "PLP-32: Project organization and parallel development setup",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-32"
+  },
+  {
+    "task_id": "PLP-33",
+    "idReadable": "PLP-33",
+    "summary": "PLP-33: Shared contracts and integration baseline",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-33"
+  },
+  {
+    "task_id": "PLP-34",
+    "idReadable": "PLP-34",
+    "summary": "PLP-34: PostgreSQL schema and test isolation",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-34"
+  },
+  {
+    "task_id": "PLP-35",
+    "idReadable": "PLP-35",
+    "summary": "PLP-35: Backend domain foundation",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-35"
+  },
+  {
+    "task_id": "PLP-36",
+    "idReadable": "PLP-36",
+    "summary": "PLP-36: Frontend foundation and navigation",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-36"
+  },
+  {
+    "task_id": "PLP-37",
+    "idReadable": "PLP-37",
+    "summary": "PLP-37: Explainable matching engine and baseline tests",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-37"
+  },
+  {
+    "task_id": "PLP-38",
+    "idReadable": "PLP-38",
+    "summary": "PLP-38: Authentication, preferences and availability",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-38"
+  },
+  {
+    "task_id": "PLP-39",
+    "idReadable": "PLP-39",
+    "summary": "PLP-39: Communities, channels and posts",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-39"
+  },
+  {
+    "task_id": "PLP-40",
+    "idReadable": "PLP-40",
+    "summary": "PLP-40: Home feed and channel interface",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-40"
+  },
+  {
+    "task_id": "PLP-41",
+    "idReadable": "PLP-41",
+    "summary": "PLP-41: Learning profile and active listings",
+    "link": "https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-41"
   }
 ]

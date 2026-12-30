@@ -1,9 +1,10 @@
 import os
 import sys
+import json
 import re
 import requests
 
-TOKEN_PATH = r'C:\Users\QWERTY\Documents\youtrack-token.txt'
+TOKEN_PATH = os.environ.get('YOUTRACK_TOKEN_FILE') or os.path.expanduser('~/Documents/youtrack-token.txt')
 BASE_URL = 'https://bekzat-diploma-2027.youtrack.cloud'
 PROJECT_KEY = 'PLP'
 
@@ -79,7 +80,7 @@ def main():
     existing_issues_map = {}
     try:
         issues_res = requests.get(
-            f'{BASE_URL}/api/issues?query=project:{PROJECT_KEY}&fields=id,idReadable,summary',
+            f'{BASE_URL}/api/issues?query=project:{PROJECT_KEY}&$top=150&fields=id,idReadable,summary',
             headers=headers,
             timeout=15
         )
@@ -101,9 +102,9 @@ def main():
                     existing_issues_map[f"PLP-{num:02d}"] = iss
             print(f"Found {len(issues_res.json())} existing issues in project '{PROJECT_KEY}'")
         else:
-            print(f"WARNING: Could not query existing issues (HTTP {issues_res.status_code})")
+            sys.exit(f"Could not query existing issues (HTTP {issues_res.status_code})")
     except Exception as e:
-        print(f"WARNING: Exception querying issues: {type(e).__name__}")
+        sys.exit(f"Exception querying issues: {type(e).__name__}")
 
     # 4. Parse the 22 tasks from docs/youtrack-tasks.md
     tasks_md_path = os.path.abspath('docs/youtrack-tasks.md')
@@ -188,11 +189,17 @@ def main():
     print("="*70)
 
     # Save mapping for documentation update
-    all_mapped = created + existing
+    # This importer only handles the first milestone. Retain subsequent development issues.
+    map_path = 'scripts/youtrack/youtrack_issue_map.json'
+    previous = {}
+    if os.path.isfile(map_path):
+        with open(map_path, encoding='utf-8') as src:
+            previous = {row['task_id']: row for row in json.load(src)}
+    previous.update({row['task_id']: row for row in created + existing})
+    all_mapped = list(previous.values())
     all_mapped.sort(key=lambda x: int(x['task_id'].split('-')[1]))
     
-    with open('scripts/youtrack_issue_map.json', 'w', encoding='utf-8') as out_f:
-        import json
+    with open(map_path, 'w', encoding='utf-8') as out_f:
         json.dump(all_mapped, out_f, indent=2)
 
 if __name__ == '__main__':

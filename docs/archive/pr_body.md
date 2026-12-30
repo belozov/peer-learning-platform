@@ -34,7 +34,7 @@ This pull request brings together the complete foundation for Pre-Defense 1:
 - **Project Tracking & Supervisor Review Assembly (PLP-20, PLP-21, PLP-22)**:
   - Cloud issue synchronization: All 22 milestone tasks (`PLP-1` to `PLP-22`) created and mapped on YouTrack Cloud.
   - Supervisor review package compiled in Markdown (`docs/supervisor-review-package.md`), standalone report (`docs/supervisor-review-report.md`), Word (`docs/supervisor-review-report.docx`), and PDF (`docs/supervisor-review-report.pdf`).
-  - Self-contained review ZIP (`C:\Users\QWERTY\Documents\peer-learning-platform-batch-6-review.zip`, 43 files, 784 KB).
+  - Self-contained review ZIP (`peer-learning-platform-batch-6-review.zip`, 43 files, 784 KB).
 
 ---
 
