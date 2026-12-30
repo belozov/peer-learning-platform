@@ -29,15 +29,15 @@ export const posts = [
 ] as const;
 export type Post = typeof posts[number];
 
-// Illustrative scores only. No eligibility or score is calculated in the browser.
+// Demo recommendations show the order and badge a ranked channel feed can return.
 export const listings = [
   { id:'auth', channel:'flutter', author:'daniyar', title:'Авторизация во Flutter с BLoC', time:'Сегодня в 19:00 · 45 мин · Русский',
-    need:'Разделение логики между BLoC и репозиторием', offer:'Работу с REST API', score:'87,5', reason:'Совпадают темы и цель, разница в один уровень' },
+    need:'Разделение логики между BLoC и репозиторием', offer:'Работу с REST API', recommended:true, reason:'Совпадают темы и цель, уровни близки' },
   { id:'review', channel:'flutter', author:'aliya', title:'Ревью кода и оптимизация виджетов', time:'Завтра в 17:00 · 60 мин · Русский',
-    need:'Лишние перерисовки виджетов', offer:'Профилирование в Flutter DevTools', score:'80,0', reason:'Совпадают цель и уровень, часть тем совпадает' },
+    need:'Лишние перерисовки виджетов', offer:'Профилирование в Flutter DevTools', recommended:false, reason:'Совпадают цель и уровень, часть тем совпадает' },
   { id:'bfs', channel:'algorithms', author:'daniyar', title:'Обход графа в ширину', time:'Сегодня в 18:00 · 45 мин · Русский',
-    need:'Восстановление пути после BFS', offer:'Поиск в глубину', score:'80,0', reason:'Совпадают цель и уровень, часть тем совпадает' },
+    need:'Восстановление пути после BFS', offer:'Поиск в глубину', recommended:true, reason:'Совпадают цель и уровень, часть тем совпадает' },
   { id:'interview', channel:'english', author:'aliya', title:'Пробное интервью на английском', time:'Завтра в 11:00 · 30 мин · Английский',
-    need:'Вопросы на собеседовании', offer:'Как рассказать о своём проекте', score:'87,5', reason:'Совпадают темы и цель, разница в один уровень' }
+    need:'Вопросы на собеседовании', offer:'Как рассказать о своём проекте', recommended:true, reason:'Совпадают темы и цель, уровни близки' }
 ] as const;
 export type Listing = typeof listings[number];
