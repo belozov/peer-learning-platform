@@ -20,7 +20,8 @@ const listing = {
   duration_minutes: 45, status: 'open', created_at: '2027-01-01T12:00:00.000Z',
 };
 const card = {
-  listing, author, compatibility: { score: 87.5, T: 1, G: 1, L: 0.5 },
+  listing, author, compatibility: { topics: 'identical', goal: 'shared', level: 'adjacent' },
+  recommended: true,
   response_status: null, can_respond: true,
 };
 const page = { items: [card], sort: 'compatibility', next_cursor: null };
@@ -31,6 +32,8 @@ describe('discovery wire contracts', () => {
     expect(listingQuerySchema.parse({ sort: page.sort })).toEqual({ sort: page.sort });
     expect(listingPageSchema.parse(page)).toEqual(page);
     expect(listingPageSchema.safeParse({ ...page, items: [{ ...card, author: { ...author, id: channel.id } }] }).success).toBe(false);
+    const withScore = { ...card, compatibility: { ...card.compatibility, score: 87.5 } };
+    expect(listingPageSchema.safeParse({ ...page, items: [withScore] }).success).toBe(false);
   });
 
   it('keeps self data, raw records and forbidden responses distinct', () => {
@@ -44,13 +47,15 @@ describe('discovery wire contracts', () => {
     expect(apiErrorSchema.safeParse({ ...denied, items: [card] }).success).toBe(false);
   });
 
-  it('accepts missing tags only in preferences and suppresses an unavailable score', () => {
+  it('accepts missing tags only in preferences and omits recommendations in chronological order', () => {
     const preference = { topic: 'flutter', topic_tags: [], knowledge_level: 2,
       spoken_languages: ['ru'], goal_category: listing.goal_category };
     expect(preferenceSchema.parse(preference)).toEqual(preference);
     expect(listingSchema.safeParse({ ...listing, topic_tags: [] }).success).toBe(false);
-    const items = [{ ...card, compatibility: { score: null, reason: 'MISSING_PREFERENCES' } }];
+    const items = [{ ...card, compatibility: null, recommended: false }];
     expect(listingPageSchema.safeParse({ ...page, items }).success).toBe(false);
+    expect(listingPageSchema.safeParse({ ...page, sort: 'chronological' }).success).toBe(false);
+    expect(listingPageSchema.safeParse({ ...page, items: [{ ...card, recommended: false }, card] }).success).toBe(false);
     expect(listingPageSchema.parse({ ...page, items, sort: 'chronological' }).items).toEqual(items);
   });
 

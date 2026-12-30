@@ -69,15 +69,15 @@ Snapshot from YouTrack on 29 December 2026. The tracker allocated PLP-32 after P
 | Issue | Task | Role | Branch | Depends on | State |
 |---|---|---|---|---|---|
 | [PLP-32](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-32) | Project organization and parallel development setup | A | `PLP-23` | — | In Progress |
-| [PLP-33](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-33) | Shared contracts and integration baseline | A | `PLP-33-shared-contracts` | — | To do |
-| [PLP-34](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-34) | PostgreSQL schema and test isolation | A | `PLP-34-database-schema` | PLP-33 | To do |
-| [PLP-35](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-35) | Backend domain foundation | B | `PLP-35-backend-foundation` | — | To do |
-| [PLP-36](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-36) | Frontend foundation and navigation | C | `PLP-36-frontend-foundation` | — | To do |
-| [PLP-37](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-37) | Explainable matching engine and baseline tests | D | `PLP-37-matching-engine` | — | To do |
+| [PLP-33](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-33) | Shared contracts and integration baseline | A | `PLP-33-shared-contracts` | — | Done |
+| [PLP-34](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-34) | PostgreSQL schema and test isolation | A | `PLP-34-database-schema` | PLP-33 | In Progress |
+| [PLP-35](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-35) | Backend domain foundation | B | `PLP-35-backend-foundation` | — | Done |
+| [PLP-36](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-36) | Frontend foundation and navigation | C | `PLP-36-frontend-foundation` | — | Done |
+| [PLP-37](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-37) | Explainable matching engine and baseline tests | D | `PLP-37-matching-engine` | — | In Progress |
 | [PLP-38](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-38) | Authentication, preferences and availability | A | `PLP-38-authentication` | PLP-34 | To do |
-| [PLP-39](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-39) | Communities, channels and posts | B | `PLP-39-communities-channels` | PLP-33, PLP-35 | To do |
-| [PLP-40](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-40) | Home feed and channel interface | C | `PLP-40-home-feed` | PLP-33, PLP-36 | To do |
-| [PLP-41](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-41) | Learning profile and active listings | C | `PLP-41-user-profile` | PLP-33, PLP-36 | To do |
+| [PLP-39](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-39) | Communities, channels and posts | B | `PLP-39-communities-channels` | PLP-33, PLP-35 | In Progress |
+| [PLP-40](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-40) | Home feed and channel interface | C | `PLP-40-home-feed` | PLP-33, PLP-36 | In Progress |
+| [PLP-41](https://bekzat-diploma-2027.youtrack.cloud/issue/PLP-41) | Learning profile and active listings | C | `PLP-41-user-profile` | PLP-33, PLP-36 | In Progress |
 
 ### Post-Review Planned Workstream
 *PLAN-REV codes are planning references. The first engineering issues for PLAN-REV-5 are listed above.*

@@ -1,0 +1,11 @@
+# PLP-34 · PostgreSQL 16
+
+Run commands from the repository root. Install dependencies with `npm ci`. For local Docker development copy .env.example to .env only if absent, start `npm run db:up` and wait for a healthy database. The Docker initialization script creates plp_test on a fresh volume. For an existing installation, provision a separate empty plp_test database owned by the test role if needed. Keep development data intact.
+
+- `npm run db:migrate` uses DATABASE_URL. The CLI reads the root .env unless the environment already supplies a value. Each invocation applies pending numbered migrations in one UTC transaction. Concurrent runners serialize per schema. Append new files named like 002_more_tables.sql. Editing an applied file fails checksum verification.
+- `npm run test:db` requires TEST_DATABASE_URL with database name plp_test or plp_test_SUFFIX (lowercase letters and digits). Use a separate role with schema creation rights in that database only. The test confirms the connected database, creates a random schema, scopes each transaction to it and drops only that generated schema in cleanup. Run independently for each agent. No fallback to DATABASE_URL. Test fixtures use synthetic IDs and disabled logins.
+- The test exercises two migration runs, duplicate-free fixtures, rollback and two simultaneous connections. A contender with reversed input blocks on the second user while holding the first and leaving the listing unlocked. This verifies ordering. Concurrent booking decisions require further service tests in B3/D3.
+
+Use `transaction(pool, async client => ...)` and call `lockRows` once with all target IDs, then re-read and authorize in that transaction. Follow [architecture §4.1](../../../docs/architecture.md). Enforce membership, blocks, absence of overlaps and daily allowance at the service boundary. Notify after commit.
+
+The [data model](../../../docs/data-model.md) maps to 18 domain tables. To support recovery, study_sessions also stores last_seen_a_at, last_seen_b_at, disconnected_a_at, disconnected_b_at, accounted_until and effective_end_at. The participant suffixes match user_a_id and user_b_id. Record heartbeats and disconnections using server time. Persist the accounting cursor atomically with ledger updates. The recovery worker and live presence protocol are future work.
