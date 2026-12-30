@@ -94,7 +94,7 @@ Every requirement defines two distinct evaluation criteria and states its milest
 
 ### FR-07: Search, Discovery, and Compatibility Ranking
 - **Classification**: Confirmed / P0
-- **Summary**: Channel members can browse open listings, toggle between chronological and compatibility-ranked ordering, and view transparent score justifications.
+- **Summary**: Channel members can browse open listings, toggle between chronological and compatibility-ranked ordering, and see why a listing matches their preferences.
 - **Immediate Prototype Acceptance Criteria**:
   - Discovery view provides a toggle: "Sort by Compatibility" vs. "Sort by Newest".
   - Both sort modes apply the exact same candidate eligibility filters (language, availability, no blocks). If language or availability is missing, strict eligibility cannot be established; prompt for those inputs and offer explicitly labeled broader browsing. Never silently relax eligibility.
@@ -104,6 +104,7 @@ Every requirement defines two distinct evaluation criteria and states its milest
   - Missing learner preferences display an inline prompt to complete preferences, falling back gracefully to chronological ordering with no invented score.
 - **Later Working-V1 Acceptance Criteria**:
   - Ranking reads the viewer’s saved topic-specific tags, level, and goal, together with the listing’s tags, author level, and goal. Missing scoring inputs disable scoring; no substitute values are invented.
+  - Keep scores and numeric factor values internal. The first result in compatibility order carries a single “Наиболее рекомендованный” label. Card details explain overlap in topics, goal, and level in words. Chronological results have no recommendation label. Learners read the listing and decide whether to respond.
   - Complies with performance target NFR-05 (p95 $< 1000\text{ ms}$ for 1,000 listings).
   - Fixture M-01 defines ranking calculation and chronological fallback.
 

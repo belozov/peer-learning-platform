@@ -55,6 +55,7 @@ export const responseStatusSchema = z.enum(['pending', 'withdrawn', 'accepted', 
 export const responseSchema = z.object({
   id, listing_id: id, respondent_id: id, status: responseStatusSchema, notes: z.string().nullable(),
 }).strict();
+/** Internal ranking and evaluation values. */
 export const compatibilitySchema = z.union([
   z.object({
     score: z.number().min(0).max(100), T: z.number().min(0).max(1),
@@ -63,17 +64,26 @@ export const compatibilitySchema = z.union([
   }).strict(),
   z.object({ score: z.null(), reason: z.literal('MISSING_PREFERENCES') }).strict(),
 ]);
+export const compatibilityExplanationSchema = z.object({
+  topics: z.enum(['identical', 'partial', 'none']),
+  goal: z.enum(['shared', 'different']),
+  level: z.enum(['same', 'adjacent', 'two_apart']),
+}).strict();
 const sort = z.enum(['compatibility', 'chronological']);
 export const listingQuerySchema = z.object({ sort, cursor: text.optional() }).strict();
 export const listingCardSchema = z.object({
   listing: listingSchema.extend({ status: z.literal('open') }), author: publicUserSchema,
-  compatibility: compatibilitySchema, response_status: responseStatusSchema.nullable(),
+  compatibility: compatibilityExplanationSchema.nullable(), recommended: z.boolean(),
+  response_status: responseStatusSchema.nullable(),
   can_respond: z.boolean(),
 }).strict().refine(card => card.author.id === card.listing.author_id, 'Unexpected author');
 export const listingPageSchema = z.object({
   items: z.array(listingCardSchema), next_cursor: text.nullable(), sort,
-}).strict().refine(page => page.sort === 'chronological' ||
-  page.items.every(item => item.compatibility.score !== null), 'Unscored feed requires chronological order');
+}).strict().refine(page => page.items.every((item, index) =>
+  page.sort === 'chronological'
+    ? !item.recommended
+    : item.compatibility !== null && (!item.recommended || index === 0)),
+  'A recommendation can only appear first in a ranked feed with complete preferences');
 
 export const apiErrorSchema = z.object({
   error: z.object({ code: z.enum([
@@ -92,6 +102,7 @@ export type ChannelPost = z.infer<typeof postSchema>;
 export type StudyListing = z.infer<typeof listingSchema>;
 export type ListingResponse = z.infer<typeof responseSchema>;
 export type Compatibility = z.infer<typeof compatibilitySchema>;
+export type CompatibilityExplanation = z.infer<typeof compatibilityExplanationSchema>;
 export type ListingQuery = z.infer<typeof listingQuerySchema>;
 export type ListingCard = z.infer<typeof listingCardSchema>;
 export type ListingPage = z.infer<typeof listingPageSchema>;

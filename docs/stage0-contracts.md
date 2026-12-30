@@ -32,7 +32,8 @@ HTTP 200 for viewer 1
       "id": "00000000-0000-4000-8000-000000000002",
       "display_name": "Daniyar", "timezone": "Asia/Almaty", "bio": null, "avatar_url": null
     },
-    "compatibility": {"score": 87.5, "T": 1, "G": 1, "L": 0.5},
+    "compatibility": {"topics": "identical", "goal": "shared", "level": "adjacent"},
+    "recommended": true,
     "response_status": null, "can_respond": true
   }],
   "sort": "compatibility", "next_cursor": null
@@ -47,7 +48,7 @@ HTTP 403 for viewer 6
 
 Public user fields are limited to the author projection above. Email, role, partner visibility, preferences and availability belong to the account owner. Never serialize password hashes. Expose only the viewer's response status in discovery. Only the respondent and authorized listing owner may read private notes.
 
-Recheck membership on every read and write, including profile and home links. Apply [eligibility before ranking](compatibility-rules.md). Both orders use identical eligible IDs. Keep full precision until display. With missing scoring inputs return chronological order and `{"score":null,"reason":"MISSING_PREFERENCES"}` for unscored rows. Missing language or availability prevents strict matching. Pass opaque next_cursor as cursor for the same viewer, channel, filters and order until null.
+Recheck membership on every read and write, including profile and home links. Apply [eligibility before ranking](compatibility-rules.md). Both orders use identical eligible IDs. Keep scores and numeric factors internal. Set `recommended` only for the first result in the complete compatibility order, before pagination. With missing scoring inputs, return chronological order and `compatibility: null` on unscored rows. Missing language or availability prevents strict matching. Pass opaque next_cursor as cursor for the same viewer, channel, filters and order until null.
 
 Use channel.topic_domain to select preference.topic and compare canonical tag IDs. Only for the two study fixtures translate exam_prep → preparing_assessment, concept_mastery → understanding_concept, code_review → completing_project (project PR), assignment_help → practicing_exercises. Review other contexts separately.
 
