@@ -7,6 +7,7 @@ export type Actor = {
 export type ChannelViewer = {
   actor: Actor;
   member: boolean;
+  canModerate?: boolean;
 };
 
 export type Denial =
@@ -41,12 +42,16 @@ export function mayAccessChannelContent(viewer: ChannelViewer): boolean {
   return viewer.member;
 }
 
+export function mayModerateChannel(viewer: ChannelViewer): boolean {
+  return Boolean(viewer.canModerate) || viewer.actor.role === 'admin';
+}
+
 export function mayActOnPost(
   viewer: ChannelViewer,
   authorId: string,
   action: 'edit' | 'delete' | 'acknowledge' | 'hide',
 ): boolean {
-  if (action === 'hide') return viewer.actor.role === 'admin';
+  if (action === 'hide') return mayModerateChannel(viewer);
   if (!viewer.member) return false;
   return action === 'acknowledge' ? viewer.actor.id !== authorId : viewer.actor.id === authorId;
 }

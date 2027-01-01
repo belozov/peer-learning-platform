@@ -57,13 +57,14 @@ describe('community and channel catalog', () => {
 
   it('searches public metadata and personalizes membership without exposing members', async () => {
     const { as, dto, join, path } = await setup();
+    const publicDto = { ...dto, can_moderate: false };
     for (let attempt = 0; attempt < 2; attempt++) {
-      await as(peer).put(join).expect(200, { ...dto, is_member: true, member_count: 1 });
+      await as(peer).put(join).expect(200, { ...publicDto, is_member: true, member_count: 1 });
     }
-    await as(null).get(path).expect(200, { ...dto, member_count: 1 });
+    await as(null).get(path).expect(200, { ...publicDto, member_count: 1 });
     const channels = prefix + '/channels';
     await as(null).get(channels).query({ q: ' MoBiLe ', community_id: dto.community_id })
-      .expect(200, { items: [{ ...dto, member_count: 1 }] });
+      .expect(200, { items: [{ ...publicDto, member_count: 1 }] });
     await as(peer).get(channels).query({ community_id: randomUUID() }).expect(200, { items: [] });
     await as(null).get(channels).query({ q: '%' }).expect(200, { items: [] });
     await as(peer).get(channels).query({ community_id: 'bad' }).expect(400);
@@ -72,20 +73,21 @@ describe('community and channel catalog', () => {
 });
 
 describe('channel posts and home', () => {
-  it('checks membership on every read and write including existing posts and the home feed', async () => {
-    const { as, posts, join, dto } = await setup();
+  it('shows published posts to visitors and checks membership on writes and the home feed', async () => {
+    const { as, path, posts, join, dto } = await setup();
     await as(null).get(prefix + '/home').expect(401);
-    await as(null).get(posts).expect(401);
+    await as(null).get(posts).expect(200, { items: [] });
     await as(author).post(posts).send(draft).expect(403, { error: { code: 'FORBIDDEN' } });
     await as(author).put(join).expect(200);
     const { body } = await as(author).post(posts).send(draft).expect(201);
+    await as(admin).put(path + '/post-requests/' + body.id + '/approve').expect(204);
     const post = prefix + '/posts/' + body.id;
     await as(peer).put(join).expect(200);
     await as(peer).delete(join).expect(200);
     await as(peer).put(post + '/helpful').expect(403);
     await as(author).delete(join).expect(200, dto);
     await as(author).delete(join).expect(200, dto);
-    await as(author).get(posts).expect(403);
+    await as(author).get(posts).expect(200, { items: [body] });
     await as(author).post(posts).send(draft).expect(403);
     await as(author).patch(post).send(draft).expect(403);
     await as(author).delete(post).expect(403);
@@ -93,7 +95,7 @@ describe('channel posts and home', () => {
   });
 
   it('validates categories, body, authorship and links on publish and edit', async () => {
-    const { as, posts, join } = await setup();
+    const { as, path: channelPath, posts, join } = await setup();
     await as(author).put(join).expect(200);
     for (const invalid of [
       { body: draft.body }, { ...draft, post_type: 'ad' }, { ...draft, body: '123456789 ' },
@@ -106,6 +108,7 @@ describe('channel posts and home', () => {
       const input = { post_type, body: '1234567890', external_links: ['https://example.org'] };
       const result = await as(author).post(posts).send(input).expect(201);
       const post = postSchema.parse(result.body);
+      await as(admin).put(channelPath + '/post-requests/' + post.id + '/approve').expect(204);
       expect(post).toMatchObject({ ...input, author: { id: author.id }, helpful_count: 0 });
       const path = prefix + '/posts/' + post.id;
       await as(author).patch(path).send({}).expect(400);
@@ -115,10 +118,11 @@ describe('channel posts and home', () => {
   });
 
   it('allows one helpful vote per other member, author deletion and admin moderation', async () => {
-    const { as, posts, join } = await setup();
+    const { as, path, posts, join } = await setup();
     await as(author).put(join).expect(200);
     await as(peer).put(join).expect(200);
     const { body } = await as(author).post(posts).send(draft).expect(201);
+    await as(admin).put(path + '/post-requests/' + body.id + '/approve').expect(204);
     const post = prefix + '/posts/' + body.id;
     await as(author).put(post + '/helpful').expect(403);
     await as(peer).patch(post).send(draft).expect(403);
@@ -135,19 +139,37 @@ describe('channel posts and home', () => {
   });
 
   it('recommends popular channels to newcomers then merges only subscribed posts newest first', async () => {
-    const { as, create, posts, join, dto } = await setup();
+    const { as, path, create, posts, join, dto } = await setup();
     const { body: other } = await as(peer).post(create).send({ ...channel, title: 'A', slug: 'a' }).expect(201);
     const second = prefix + '/channels/' + other.id;
     const home = prefix + '/home';
     await as(author).put(join).expect(200);
     const first = await as(author).post(posts).send(draft).expect(201);
-    await as(peer).get(home).expect(200, { posts: [], recommendations: [{ ...dto, member_count: 1 }, other] });
+    await as(admin).put(path + '/post-requests/' + first.body.id + '/approve').expect(204);
+    await as(peer).get(home).expect(200, { posts: [], recommendations: [{ ...dto, can_moderate: false, member_count: 1 }, other] });
     await as(peer).put(second + '/membership').expect(200);
     await as(peer).get(home).expect(200, { posts: [], recommendations: [] });
     const latest = await as(peer).post(second + '/posts').send(draft).expect(201);
+    await as(admin).put(second + '/post-requests/' + latest.body.id + '/approve').expect(204);
     await as(peer).put(join).expect(200);
     await as(peer).get(home).expect(200, { posts: [latest.body, first.body], recommendations: [] });
     await as(peer).delete(join).expect(200);
     await as(peer).get(home).expect(200, { posts: [latest.body], recommendations: [] });
+  });
+
+  it('lets a channel admin moderate requests only in their own channel', async () => {
+    const { as, path, create, posts, join } = await setup();
+    const { body: peerChannel } = await as(peer).post(create).send({ ...channel, title: 'Rust', slug: 'rust' }).expect(201);
+    expect(peerChannel.can_moderate).toBe(true);
+    await as(peer).put(join).expect(200);
+    const submitted = await as(peer).post(posts).send(draft).expect(201);
+    await as(peer).put(path + '/post-requests/' + submitted.body.id + '/approve').expect(403);
+    const queue = await as(author).get(path + '/post-requests').expect(200);
+    expect(queue.body.items).toHaveLength(1);
+    await as(author).put(path + '/post-requests/' + submitted.body.id + '/approve').expect(204);
+    const rejected = await as(peer).post(posts).send(draft).expect(201);
+    await as(author).put(path + '/post-requests/' + rejected.body.id + '/reject').expect(204);
+    const published = await as(null).get(posts).expect(200);
+    expect(published.body.items.map((item: { id: string }) => item.id)).toEqual([submitted.body.id]);
   });
 });

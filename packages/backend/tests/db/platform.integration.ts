@@ -6,6 +6,11 @@ import type { PoolClient } from 'pg';
 import { connectDatabase, lockRows, transaction } from '../../src/db/index.js';
 import { migrate } from '../../src/db/migrate.js';
 import { author, viewer, listing, seed } from './fixture.js';
+import { verifyChannelAccess } from './auth.integration.js';
+import { verifyBooking } from './booking.integration.js';
+import { verifySessions } from './sessions.integration.js';
+import { verifyOutcomesReviewsReputation } from './outcomes.integration.js';
+import { verifyReleaseReadiness } from './release.integration.js';
 
 config();
 test('isolated PostgreSQL bootstrap and locks', async t => {
@@ -75,6 +80,21 @@ test('isolated PostgreSQL bootstrap and locks', async t => {
           contender.release();
         }
       });
+    });
+    await t.test('authenticated channel API', async context => {
+      const scoped = new URL(connection);
+      scoped.searchParams.set('options', '-csearch_path=' + schema);
+      const apiPool = connectDatabase(scoped.href);
+      try {
+        assert.equal((await apiPool.query('SELECT current_schema() AS name')).rows[0].name, schema);
+        await verifyChannelAccess(context, apiPool);
+        await context.test('listing and booking API', child => verifyBooking(child, apiPool));
+        await context.test('live sessions', child => verifySessions(child, apiPool));
+        await context.test('outcomes, reviews and reputation', child => verifyOutcomesReviewsReputation(child, apiPool));
+        await context.test('release readiness E2E and access invariants', child => verifyReleaseReadiness(child, apiPool));
+      } finally {
+        await apiPool.end();
+      }
     });
   } finally {
     try {

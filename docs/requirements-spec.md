@@ -70,13 +70,16 @@ Every requirement defines two distinct evaluation criteria and states its milest
 
 ### FR-05: Channel Discussion Posts
 - **Classification**: Confirmed / P0 *(Author edit/delete and admin moderation: Proposed)*
-- **Summary**: Channel members can publish plain text and external link posts categorized by pedagogical type.
+- **Summary**: Visitors can read published discussions. Channel members can submit categorized posts with text, links and linked images for administrator approval.
 - **Immediate Prototype Acceptance Criteria**:
   - Members can create posts with mandatory category: `question`, `explanation`, `material`, or `progress`.
   - Authors can edit or delete their own posts; other members can acknowledge or report.
   - Administrator persona displays a "Hide Post" moderation action.
 - **Later Working-V1 Acceptance Criteria**:
   - Server validates post payload: body length between 10 and 5,000 characters; post type matches enum.
+  - New submissions and edits to published posts require administrator approval. Only published posts appear in the public channel or the subscribed home feed.
+  - Submission status is visible to the author. The administrator can approve or reject pending posts. Rejected text stays private.
+  - Direct HTTPS links to supported image formats render inline. Images remain hosted at the source URL.
   - Soft-deletion via `deleted_at` timestamp. Unauthorized update attempts return HTTP 403.
   - `post_acknowledgements` enforces maximum 1 helpful acknowledgement per user per post, excluding post author.
 

@@ -1,6 +1,17 @@
 # PLP-35 · Domain decisions for FR-03–09
 
-These policies are pure functions over internal projections. Routes, SQL and WebSocket code come later. Never trust membership, role, eligibility, actor identity, timestamps or response states from the request. The handlers must authenticate the actor, validate the request schema, resolve IDs and load current records. Convert snake_case DTOs to internal fields and UTC instants to epoch milliseconds at that boundary. Return only the applicable public DTO or an HTTP status and `{error: {code}}`.
+The [HTTP router](router.ts) runs the policies inside PostgreSQL transactions. All routes below use the current session under `/api/v1`. Times use UTC ISO strings with milliseconds. Run `npm run test:db` for the concurrent HTTP and rollback checks.
+
+| Route | Contract |
+|---|---|
+| GET / PUT `/users/me/learning` | Read or atomically replace `{preferences, availability}` using the shared schemas. Match preference topic to channel topic_domain. |
+| POST `/channels/:channelId/listings` | Supply topic_tags, goal_category, optional goal_details, author_level, language, scheduled_start_time and duration_minutes. Returns 201. |
+| GET `/channels/:channelId/listings` | Strict discovery with sort=compatibility or chronological and optional cursor. Pass next_cursor unchanged for the same query. Up to 30 cards per page. |
+| PUT / DELETE `/listings/:listingId` | Replace an unanswered listing with the complete draft or cancel an open listing and decline pending applications. |
+| GET / POST `/listings/:listingId/responses` | Author reads private candidates. Eligible learner submits optional notes (up to 5000 characters). Reapplying returns 201 with the original ID. |
+| DELETE `/listings/:listingId/responses/:responseId` | Withdraw one's pending response. Repeated withdrawal returns its saved state. |
+| POST `/listings/:listingId/responses/:responseId/accept` | Author selects a respondent. Returns 201 with the scheduled session. On 409 refresh the listing and candidate list. |
+| GET `/users/me/listings`, `/users/me/responses`, `/users/me/sessions` | Each returns the viewer's own records as `{items}`. Listings and applications require current membership. |
 
 ## Handler matrix
 

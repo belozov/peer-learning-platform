@@ -11,7 +11,7 @@ const author = {
 const channel = {
   id: '00000000-0000-4000-8000-000000000003',
   community_id: '00000000-0000-4000-8000-000000000004',
-  title: 'Flutter', description: null, topic_domain: 'flutter', member_count: 2, is_member: true,
+  title: 'Flutter', description: null, topic_domain: 'flutter', member_count: 2, is_member: true, can_moderate: false,
 };
 const listing = {
   id: '00000000-0000-4000-8000-000000000005', channel_id: channel.id, author_id: author.id,

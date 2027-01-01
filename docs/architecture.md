@@ -109,8 +109,9 @@ flowchart LR
    - Enforces field-level access control (FR-01, FR-02, FR-15).
 2. **Community & Content Gate Module (`/communities`, `/channels`, `/posts`)**:
    - Organizes communities and topic channels.
-   - Enforces **Channel Membership Gating**: Rejects unauthorized access to channel listings, discussions, and discovery (FR-03, FR-04).
-   - Manages channel discussion posts (`question`, `explanation`, `material`, `progress`) and single helpful acknowledgements (FR-05).
+   - Allows visitors to browse the catalog and read published channel discussions. Restricts study listings, partner discovery, and responses to current channel members (FR-03, FR-04).
+   - Accepts discussion posts from current members in the `question`, `explanation`, `material`, and `progress` categories. Posts can include text and external links, including links to images. A submission or edit to a published post enters the pending queue. The channel creator receives channel-scoped moderation rights through `channel_admins`. Channel and platform administrators can approve or reject pending requests. Members can see the status of their own pending and rejected requests (FR-05).
+   - Shows only published, visible posts in channel discussions and subscribed home feeds. Filters out posts from blocked relationships in either direction for signed-in viewers and allows a single helpful acknowledgement per member other than the author (FR-05).
 3. **Listing & Compatibility Matching Engine (`/listings`, `/discovery`)**:
    - Manages study listing creation, validation, and lifecycle (`open`, `matched`, `closed`, `cancelled`).
    - Implements the pure compatibility function:
@@ -242,10 +243,10 @@ Session finalization uses the canonical algorithm in `session-lifecycle.md` §§
 
 ## 5. Security Architecture & Boundary Invariants
 
-1. **Authentication**: Stateless JSON Web Tokens (JWT) or secure HTTP-only cookies containing user ID, role, and token version.
-2. **Access Control**: Every incoming API request passes through the RBAC / ReBAC authorization middleware validating:
+1. **Authentication**: The HTTP API uses a seven-day, opaque HttpOnly session cookie scoped to `/api/v1` with SameSite=Lax and Secure in production. PostgreSQL stores the token digest and expiry. The server resolves the active account and current role on each protected request. Logout revokes the session in PostgreSQL.
+2. **Access Control**. Protected routes enforce the applicable role, ownership, membership, and relationship checks on the server.
    - Route role requirements (`learner`, `admin`).
    - Contextual ownership (`user_id == req.user.id`).
-   - Channel membership status (`channel_memberships` verification).
+   - Current channel membership (`channel_memberships`) for listings, discovery, responses, and member actions on posts. Publication decisions require the platform administrator role or moderation rights in `channel_admins` for the target channel.
    - Relationship blocks (`user_blocks` check).
 3. **Session Chat Isolation**: WebSocket connections must present a valid session token. Sockets join channel rooms named `session:{session_id}`; emissions are confined strictly to verified participants.

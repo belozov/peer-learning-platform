@@ -3,7 +3,7 @@ import { channelSchema, postSchema, type ApiError } from '@plp/shared';
 import type { ZodType, ZodTypeDef } from 'zod';
 import {
   mayAccessChannelContent, mayActOnPost, mayCreateChannel, mayCreateCommunity,
-  membershipChange, type Actor,
+  mayModerateChannel, membershipChange, type Actor,
 } from '../channels/access.js';
 import { catalog, feed, home } from '../home/feed.js';
 import {
@@ -11,7 +11,7 @@ import {
   uuid, type CommunityQueries, type CommunityStore,
 } from './store.js';
 
-export type ResolveActor = (req: Request) => Actor | null | Promise<Actor | null>;
+type ResolveIdentity<T> = (req: Request) => T | null | Promise<T | null>;
 type Result = { status: number; body?: unknown };
 type Handler = (req: Request, db: CommunityQueries, actor: Actor) => Promise<Result>;
 
@@ -31,14 +31,12 @@ function input<T>(schema: ZodType<T, ZodTypeDef, unknown>, value: unknown): T {
   return result.data;
 }
 
-export function createCommunityRouter(store: CommunityStore, resolveActor: ResolveActor) {
+export function createCommunityRouter<T>(store: CommunityStore<T>, resolveIdentity: ResolveIdentity<T>) {
   const router = Router();
   function authenticated(handler: Handler) {
     return async (req: Request, res: Response) => {
-      const actor = await resolveActor(req);
-      const result = actor
-        ? await store.run(actor.id, db => handler(req, db, actor))
-        : fail('UNAUTHENTICATED');
+      const result = await store.run(await resolveIdentity(req), async (db, actor) =>
+        actor ? handler(req, db, actor) : fail('UNAUTHENTICATED'));
       res.status(result.status).json(result.body);
     };
   }
@@ -48,14 +46,12 @@ export function createCommunityRouter(store: CommunityStore, resolveActor: Resol
     res.json({ items: communitySchema.array().parse(rows) });
   });
   router.get('/channels', async (req, res) => {
-    const actor = await resolveActor(req);
     const query = input(searchQuery, req.query);
-    const rows = await store.run(actor?.id ?? null, db => db.channels(query));
+    const rows = await store.run(await resolveIdentity(req), db => db.channels(query));
     res.json({ items: catalog(rows) });
   });
   router.get('/channels/:id', async (req, res) => {
-    const actor = await resolveActor(req);
-    const row = await store.run(actor?.id ?? null, db => db.channel(input(uuid, req.params.id)));
+    const row = await store.run(await resolveIdentity(req), db => db.channel(input(uuid, req.params.id)));
     if (!row) return res.status(404).json(fail('NOT_FOUND').body);
     res.json(channelSchema.parse(row));
   });
@@ -88,27 +84,50 @@ export function createCommunityRouter(store: CommunityStore, resolveActor: Resol
   router.get('/home', authenticated(async (_req, db) => {
     return { status: 200, body: await home(db) };
   }));
-  router.route('/channels/:id/posts').get(authenticated(channelPosts)).post(authenticated(channelPosts));
+  router.get('/channels/:id/posts', async (req, res) => {
+    const id = input(uuid, req.params.id);
+    const result = await store.run(await resolveIdentity(req), async db => {
+      if (!await db.channel(id)) return fail('NOT_FOUND');
+      return { status: 200, body: { items: await feed(db, [id]) } };
+    });
+    res.status(result.status).json(result.body);
+  });
+  router.post('/channels/:id/posts', authenticated(channelPosts));
 
   async function channelPosts(req: Request, db: CommunityQueries, actor: Actor) {
     const channel = await db.channel(input(uuid, req.params.id));
     if (!channel) return fail('NOT_FOUND');
     if (!mayAccessChannelContent({ actor, member: channel.is_member })) return fail('FORBIDDEN');
-    if (req.method === 'POST') {
-      const row = await db.createPost(channel.id, input(postInput, req.body));
-      return { status: 201, body: postSchema.parse(row) };
-    } else {
-      return { status: 200, body: { items: await feed(db, [channel.id]) } };
-    }
+    const row = await db.createPost(channel.id, input(postInput, req.body));
+    return { status: 201, body: postSchema.parse(row) };
+  }
+
+  router.get('/channels/:id/post-requests', authenticated(async (req, db, actor) => {
+    const channel = await db.channel(input(uuid, req.params.id));
+    if (!channel) return fail('NOT_FOUND');
+    const moderator = mayModerateChannel({ actor, member: channel.is_member, canModerate: channel.can_moderate });
+    if (!channel.is_member && !moderator) return fail('FORBIDDEN');
+    return { status: 200, body: { items: await db.postRequests(channel.id, moderator) } };
+  }));
+
+  for (const decision of ['approve', 'reject'] as const) {
+    router.put('/channels/:id/post-requests/:postId/' + decision, authenticated(async (req, db, actor) => {
+      const channelId = input(uuid, req.params.id);
+      const channel = await db.channel(channelId);
+      if (!channel) return fail('NOT_FOUND');
+      if (!mayModerateChannel({ actor, member: channel.is_member, canModerate: channel.can_moderate })) return fail('FORBIDDEN');
+      const ok = await db.decidePost(channelId, input(uuid, req.params.postId), decision === 'approve');
+      return ok ? { status: 204 } : fail('STATE_CONFLICT');
+    }));
   }
 
   function postAction(action: 'edit' | 'delete' | 'hide' | 'acknowledge') {
     return authenticated(async (req, db, actor) => {
-      const post = await db.post(input(uuid, req.params.id));
+      const post = await db.post(input(uuid, req.params.id), action === 'hide' && actor.role === 'admin', action === 'delete');
       if (!post) return fail('NOT_FOUND');
       const channel = await db.channel(post.channel_id);
       if (!channel) return fail('NOT_FOUND');
-      const viewer = { actor, member: channel.is_member };
+      const viewer = { actor, member: channel.is_member, canModerate: channel.can_moderate };
       if (!mayActOnPost(viewer, post.author.id, action)) return fail('FORBIDDEN');
       if (action === 'delete' || action === 'hide') {
         await db.removePost(post.id, action);

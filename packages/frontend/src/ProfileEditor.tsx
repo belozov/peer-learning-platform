@@ -3,16 +3,9 @@ import { Link } from 'react-router-dom';
 import { availabilitySchema, goalSchema, preferenceSchema, type Preference } from '@plp/shared';
 import type { LearningProfile } from './DemoAccount';
 import { displaySlot, localChoices } from './availability';
+import { goals, languages, levels } from './studyLabels';
 
 const topics = ['Flutter', 'Алгоритмы', 'Python', 'English', 'Математика'];
-const goals = {
-  understanding_concept: 'Понять концепцию',
-  practicing_exercises: 'Решать задачи',
-  preparing_assessment: 'Подготовиться к экзамену',
-  completing_project: 'Завершить проект',
-};
-const languages = { ru: 'Русский', kk: 'Казахский', en: 'Английский' };
-const levels = ['Начальный', 'Средний', 'Продвинутый'];
 const zones = Intl.supportedValuesOf('timeZone');
 
 export function OwnerInfo({profile}: {profile: LearningProfile}) {
@@ -36,13 +29,13 @@ export function OwnerInfo({profile}: {profile: LearningProfile}) {
   </>;
 }
 
-function TopicFields({preference, index, remove}: {preference?: Preference; index: number; remove: () => void}) {
+function TopicFields({preference, index, remove, subjects}: {preference?: Preference; index: number; remove: () => void; subjects: string[]}) {
   return <fieldset>
     <legend>Тема {index+1}</legend>
     <label>Предмет
       <select name={index+'topic'} required defaultValue={preference?.topic ?? ''}>
         <option value="">Выберите предмет</option>
-        {topics.map(topic => <option key={topic}>{topic}</option>)}
+        {subjects.map(topic => <option key={topic}>{topic}</option>)}
       </select>
     </label>
     <label>Теги через запятую
@@ -74,7 +67,7 @@ function TopicFields({preference, index, remove}: {preference?: Preference; inde
   </fieldset>;
 }
 
-function LocalTime({label, zone, value, change}: {
+export function LocalTime({label, zone, value, change}: {
   label: string; zone: string; value: string; change: (local: string, utc: string) => void;
 }) {
   const choices = localChoices(value, zone);
@@ -98,7 +91,9 @@ function LocalTime({label, zone, value, change}: {
 
 const emptyTime = {local: '', utc: ''};
 
-export function ProfileEditor({profile, save}: {profile: LearningProfile; save: (next: LearningProfile) => void}) {
+export function ProfileEditor({profile, save, subjects, pending, editBasics}: {
+  profile: LearningProfile; save: (next: LearningProfile) => void; subjects?: string[]; pending?: boolean; editBasics?: boolean;
+}) {
   const [error, setError] = useState('');
   const [zone, setZone] = useState(profile.timezone);
   const [rows, setRows] = useState(() => profile.preferences.map((preference,id) => ({id, preference} as {id: number; preference?: Preference})));
@@ -126,7 +121,7 @@ export function ProfileEditor({profile, save}: {profile: LearningProfile; save: 
 
   function submit(data: FormData) {
     const field = (name: string) => String(data.get(name) ?? '').trim();
-    const name = field('name');
+    const name = subjects && !editBasics ? profile.name : field('name');
     if (!name) return fail('Укажите имя в профиле.');
     const portfolio = field('portfolio');
     if (portfolio && (!URL.canParse(portfolio) || !/^https?:\/\//i.test(portfolio))) return fail('Проверьте ссылку на портфолио. Используйте https:// или http://.');
@@ -149,20 +144,22 @@ export function ProfileEditor({profile, save}: {profile: LearningProfile; save: 
   }
 
   return <>
-    <h1>Редактирование профиля</h1>
-    <p>Демо сохраняет изменения только до перезагрузки страницы. Используйте вымышленные данные.</p>
+    <h1>{subjects && !editBasics ? 'Настройки подбора' : 'Редактировать профиль'}</h1>
+    {!subjects && <p>Демо сохраняет изменения только до перезагрузки страницы. Используйте вымышленные данные.</p>}
     <form className="editor" noValidate onSubmit={event => {event.preventDefault(); submit(new FormData(event.currentTarget));}}>
-      <label>Имя в профиле<input name="name" required maxLength={100} defaultValue={profile.name}/></label>
-      <label>О себе<textarea name="bio" defaultValue={profile.bio}/></label>
-      <label>Навыки<input name="skills" defaultValue={profile.skills}/></label>
+      {(!subjects || editBasics) && <><label>Имя в профиле<input name="name" required maxLength={100} defaultValue={profile.name}/></label>
+      <label>О себе<textarea name="bio" maxLength={1000} defaultValue={profile.bio} placeholder="Расскажите о своих учебных целях и интересах"/></label>
+      </>}
+      {!subjects && <><label>Навыки<input name="skills" defaultValue={profile.skills}/></label>
       <label>Образование<input name="education" defaultValue={profile.education}/></label>
       <label>Опыт работы<input name="experience" defaultValue={profile.experience}/></label>
       <label>Ссылка на портфолио<input name="portfolio" type="url" defaultValue={profile.portfolio} placeholder="https://example.org"/></label>
+      </>}
       <h2>Учебные предпочтения</h2>
       {!rows.length && <small>Для подбора укажите предмет, уровень, цель и языки.</small>}
-      {rows.map((row,index) => <TopicFields key={row.id} index={index} preference={row.preference}
+      {rows.map((row,index) => <TopicFields key={row.id} index={index} preference={row.preference} subjects={subjects ?? topics}
         remove={() => setRows(rows.filter(r => r !== row))}/>)}
-      {rows.length < topics.length && <button type="button" onClick={() => setRows([...rows, {id: (rows.at(-1)?.id ?? -1)+1}])}>Добавить тему</button>}
+      {rows.length < (subjects ?? topics).length && <button type="button" onClick={() => setRows([...rows, {id: (rows.at(-1)?.id ?? -1)+1}])}>Добавить тему</button>}
       <h2>Свободное время</h2>
       <label>Часовой пояс
         <select value={zone} onChange={event => {
@@ -192,7 +189,7 @@ export function ProfileEditor({profile, save}: {profile: LearningProfile; save: 
       }}>Добавить интервал</button>
       {error && <div role="alert" id="profile-error" tabIndex={-1} className="error">{error}</div>}
       <div className="actions">
-        <button className="primary">Сохранить профиль</button>
+        <button className="primary" disabled={pending}>Сохранить профиль</button>
         <Link to="/profile">Отмена</Link>
       </div>
     </form>
