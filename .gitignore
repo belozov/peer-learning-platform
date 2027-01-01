@@ -58,3 +58,4 @@ _archive/
 *.zip
 *.diff
 .worktrees/
+/.peerly-demo/

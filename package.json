@@ -14,6 +14,8 @@
     "test": "npm run build -w @plp/shared && npm run test -w @plp/shared && npm run test -w @plp/backend",
     "test:prototype": "node prototype/test-prototype.js",
     "db:up": "docker compose up -d",
+    "db:migrate": "tsx packages/backend/src/db/cli.ts",
+    "test:db": "tsx --test packages/backend/tests/db/platform.integration.ts",
     "db:down": "docker compose down"
   },
   "devDependencies": {

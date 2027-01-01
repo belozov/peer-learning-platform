@@ -80,7 +80,7 @@ The project explicitly delineates two distinct delivery phases:
 | **Review Resolution Report** | **Drafted (Revised)** | Itemized resolution of Astra reviews 1, 2, and 3 in `docs/review-resolution.md`. |
 | **Architectural Diagrams** | **Completed (Draft exports + Gantt)** | System Context, Use Case, and Component designs plus monthly Gantt source (`diagrams/src/gantt.mmd`). |
 | **Interactive Prototype** | **Delivered (Simulation)** | Complete client-side prototype in `prototype/`; 18/18 automated tests pass on `app.js`. |
-| **Working-V1 Monorepo** | **Scaffolded** | TypeScript npm workspaces (`@plp/shared`, `@plp/backend`, `@plp/frontend`) and Docker PostgreSQL 16 (`plp_dev` + `plp_test`) baseline ready. |
+| **Working-V1 Monorepo** | **Core workflow implemented** | React, Express and PostgreSQL 16 support discovery, booking, live chat, session outcomes, reviews and reputation. |
 | **Literature Review** | **Completed (14 sources)** | 14 verified scholarly works (11 peer-reviewed journal articles, 7 recent 2021–2024) in `docs/literature-review.md`. |
 | **Existing Systems Comparison** | **Completed** | 5 systems compared across 10 uniform criteria (C1–C10) with access dates in `docs/existing-systems.md`. |
 | **Technology Comparison** | **Completed (Revised)** | 4 decisions compared with official citations and prototype/V1 separation in `docs/technology-comparison.md`. |
@@ -191,21 +191,47 @@ node prototype/test-prototype.js
 Open `http://localhost:3000` in any modern web browser.
 
 ### 8.2 Working-V1 Monorepo Execution
+
+Run from the repository root. On Windows PowerShell use `npm.cmd` for the npm commands below.
+The local demonstration environment uses Node.js 24 and PostgreSQL 16.16 on port 5433.
+
+1. For an existing local installation, check that the PostgreSQL service is running
+   (`Get-Service postgresql-x64-16` on Windows). Keep the existing root `.env`.
+   Check that `DATABASE_URL` targets the development database (locally `plp_dev` on port 5433)
+   and `TEST_DATABASE_URL` targets a separate `plp_test` database.
+2. For a fresh Docker setup, follow the [database instructions](packages/backend/db/README.md)
+   to create the root `.env` and start PostgreSQL with `npm run db:up`.
+3. With either installation, set `CORS_ORIGIN` to `http://localhost:5173`.
+   Install dependencies on first checkout and apply migrations before starting the API.
+
 ```bash
-# Install workspace dependencies and build shared exports
 npm ci
 npm run build -w @plp/shared
+npm run db:migrate
+```
 
-# Start PostgreSQL 16 (requires Docker Desktop)
-npm run db:up
+Start one backend process per database. Use separate terminals for the two commands.
+
+```bash
 
 # Start backend and frontend in separate terminals (ports 4000 and 5173)
 npm run dev:backend
 npm run dev:frontend
+```
 
-# Typecheck, test, and build all workspaces
+Check [API health](http://localhost:4000/api/health) and open [Peerly](http://localhost:5173).
+An empty database starts with an empty catalog. Follow the
+[first administrator procedure](packages/backend/src/modules/communities/README.md#storage-and-access-checks)
+for a verified account, then sign in again, create a community and create a channel.
+For a two-person demo use separate browser profiles, join the same channel with both accounts
+and set compatible availability and languages. Allow at least five minutes of active study for reviews.
+
+Run verification from the repository root with the test database configured.
+
+```bash
 npm run typecheck
 npm run test
+npm run test:db
 npm run build
 ```
 

@@ -61,13 +61,15 @@ The platform enforces a hybrid **Role-Based Access Control (RBAC)** and **Relati
 | **Create Community** | – | – | – | – | W |
 | **Create Topic Channel** | – | W *(In community)* | W | W | W |
 | **Join / Leave Channel** | – | W | W | W | W |
-| **Read Channel Discussion Posts**| – | – *(Gated)* | R | R | R |
-| **Publish Discussion Post** | – | – | W | W | W |
+| **Read Published Channel Discussion Posts** | R | R | R | R | R |
+| **Submit Discussion Post for Approval** | – | – | W | W | W *(Member only)* |
+| **Read Own Publication Requests** | – | – | R | R | R |
+| **Approve / Reject Publication Request** | – | – | – | – | W *(Platform or channel admin)* |
 | **Edit / Delete Own Post** | – | – | – | W, D | W, D |
-| **Moderate / Hide Post** | – | – | – | – | W *(Soft delete)* |
-| **Acknowledge Post (Helpful)** | – | – | W *(1 per post)*| – *(Self excluded)*| W |
+| **Moderate / Hide Post** | – | – | – | – | W *(Platform or channel admin)* |
+| **Acknowledge Post (Helpful)** | – | – | W *(1 per post)*| – *(Self excluded)*| W *(Member only)* |
 
-> **Channel Creation Clarification**: Any authenticated `Learner` can create a new topic channel within an existing community (FR-03). Channel membership is not a prerequisite to create a channel.
+> **Channel Creation & Channel Admin Clarification**: Any authenticated `Learner` can create a new topic channel within an existing community (FR-03). Channel membership is not a prerequisite to create a channel. The channel creator is automatically recorded in `channel_admins` and can review, approve, reject, or hide posts in that specific channel alongside platform administrators.
 
 ---
 

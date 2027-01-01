@@ -6,6 +6,7 @@ The relational database schema is **derived directly from functional and non-fun
 
 ```mermaid
 erDiagram
+    users ||--o{ auth_sessions : "signs in"
     users ||--o{ learning_preferences : "defines"
     users ||--o{ availability_slots : "schedules"
     users ||--o{ channel_memberships : "joins"
@@ -47,7 +48,8 @@ Represents platform accounts across all roles (FR-01, FR-15).
 | Column | Type | Constraints | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Unique immutable user identifier. |
-| `email` | `VARCHAR(255)` | `UNIQUE NOT NULL` | Verified login email. |
+| `email` | `VARCHAR(255)` | `UNIQUE NOT NULL` | Login email with case-insensitive uniqueness. |
+| `adult_attested_at` | `TIMESTAMPTZ` | `NULL` | Required attestation recorded at public registration. Earlier accounts may lack a timestamp. |
 | `password_hash` | `VARCHAR(255)` | `NOT NULL` | Argon2id or bcrypt password hash. |
 | `display_name` | `VARCHAR(100)` | `NOT NULL` | Public learner handle. |
 | `avatar_url` | `VARCHAR(500)` | `NULL` | Public avatar image link. |
@@ -59,6 +61,9 @@ Represents platform accounts across all roles (FR-01, FR-15).
 | `deleted_at` | `TIMESTAMPTZ` | `NULL` | Account deletion / anonymization instant. |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Account registration instant. |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Profile modification instant. |
+
+#### `auth_sessions`
+Each browser session stores a SHA-256 digest of a random token as its primary key (`token_hash BYTEA`), a `user_id UUID` referencing the account with cascading deletion, and an indexed `expires_at TIMESTAMPTZ`. Logout deletes that session. Registration and login clear expired sessions.
 
 #### `learning_preferences`
 Per-topic structured skill levels, goals, and preference tags (FR-02).
@@ -123,6 +128,15 @@ Enforces the mandatory channel membership gate for discovery and posting (FR-04)
 | `user_id` | `UUID` | `NOT NULL REFERENCES users(id) ON DELETE CASCADE` | Subscribing learner. |
 | `channel_id` | `UUID` | `NOT NULL REFERENCES channels(id) ON DELETE CASCADE` | Target channel. |
 | `joined_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Membership grant timestamp. |
+
+#### `channel_admins`
+Tracks per-channel moderation rights (`004_channel_admins.sql`). Channel creators are added automatically upon channel creation; platform administrators retain fallback moderation authority.
+| Column | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `channel_id` | `UUID` | `NOT NULL REFERENCES channels(id) ON DELETE CASCADE` | Moderated channel. |
+| `user_id` | `UUID` | `NOT NULL REFERENCES users(id) ON DELETE CASCADE` | Channel administrator. |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Grant timestamp. |
+| *Constraints* | `PRIMARY KEY (channel_id, user_id)` | — | One admin record per user per channel. |
 | *Constraints* | `UNIQUE (user_id, channel_id)` | — | Prevents duplicate memberships. |
 
 #### `posts`

@@ -70,13 +70,16 @@ Every requirement defines two distinct evaluation criteria and states its milest
 
 ### FR-05: Channel Discussion Posts
 - **Classification**: Confirmed / P0 *(Author edit/delete and admin moderation: Proposed)*
-- **Summary**: Channel members can publish plain text and external link posts categorized by pedagogical type.
+- **Summary**: Visitors can read published discussions. Channel members can submit categorized posts with text, links and linked images for administrator approval.
 - **Immediate Prototype Acceptance Criteria**:
   - Members can create posts with mandatory category: `question`, `explanation`, `material`, or `progress`.
   - Authors can edit or delete their own posts; other members can acknowledge or report.
   - Administrator persona displays a "Hide Post" moderation action.
 - **Later Working-V1 Acceptance Criteria**:
   - Server validates post payload: body length between 10 and 5,000 characters; post type matches enum.
+  - New submissions and edits to published posts require administrator approval. Only published posts appear in the public channel or the subscribed home feed.
+  - Submission status is visible to the author. The administrator can approve or reject pending posts. Rejected text stays private.
+  - Direct HTTPS links to supported image formats render inline. Images remain hosted at the source URL.
   - Soft-deletion via `deleted_at` timestamp. Unauthorized update attempts return HTTP 403.
   - `post_acknowledgements` enforces maximum 1 helpful acknowledgement per user per post, excluding post author.
 
@@ -94,7 +97,7 @@ Every requirement defines two distinct evaluation criteria and states its milest
 
 ### FR-07: Search, Discovery, and Compatibility Ranking
 - **Classification**: Confirmed / P0
-- **Summary**: Channel members can browse open listings, toggle between chronological and compatibility-ranked ordering, and view transparent score justifications.
+- **Summary**: Channel members can browse open listings, toggle between chronological and compatibility-ranked ordering, and see why a listing matches their preferences.
 - **Immediate Prototype Acceptance Criteria**:
   - Discovery view provides a toggle: "Sort by Compatibility" vs. "Sort by Newest".
   - Both sort modes apply the exact same candidate eligibility filters (language, availability, no blocks). If language or availability is missing, strict eligibility cannot be established; prompt for those inputs and offer explicitly labeled broader browsing. Never silently relax eligibility.
@@ -104,6 +107,7 @@ Every requirement defines two distinct evaluation criteria and states its milest
   - Missing learner preferences display an inline prompt to complete preferences, falling back gracefully to chronological ordering with no invented score.
 - **Later Working-V1 Acceptance Criteria**:
   - Ranking reads the viewer’s saved topic-specific tags, level, and goal, together with the listing’s tags, author level, and goal. Missing scoring inputs disable scoring; no substitute values are invented.
+  - Keep scores and numeric factor values internal. The first result in compatibility order carries a single “Наиболее рекомендованный” label. Card details explain overlap in topics, goal, and level in words. Chronological results have no recommendation label. Learners read the listing and decide whether to respond.
   - Complies with performance target NFR-05 (p95 $< 1000\text{ ms}$ for 1,000 listings).
   - Fixture M-01 defines ranking calculation and chronological fallback.
 

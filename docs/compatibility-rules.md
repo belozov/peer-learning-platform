@@ -9,7 +9,10 @@ $$\text{Score} = 100 \times \Big( 0.40 \cdot T + 0.35 \cdot G + 0.25 \cdot L \Bi
 
 > **Design Rule Classification**: The weights ($0.40, 0.35, 0.25$), normalized goal categories, and 3-tier level descriptors are **Proposed starting hypotheses** for empirical testing, not validated psychological or pedagogical constants.
 
-### 1.2 Score Display & Rounding Convention
+### 1.2 Working V1 and Research Presentation
+Working V1 uses exact scores internally. In compatibility order, mark the first eligible result as “Наиболее рекомендованный” and explain relevant similarities and differences in words. Return no numeric scores or factor values to the product UI. Chronological order has no recommendation label. The recommendation does not submit or accept a response.
+
+The controlled research prototype uses the following display convention in both study conditions.
 - Compatibility scores are expressed as points out of 100 (e.g., `Compatibility Score: 67.5 / 100`), **not as percentages** (e.g., avoid `67.5%`), to prevent users from misinterpreting the score as a statistical probability of session success.
 - Scores are computed using double-precision floating-point arithmetic and rounded to **one decimal place** for user display.
 

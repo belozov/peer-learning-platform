@@ -45,10 +45,23 @@
 
 | Роль | Следующая задача | Статус | Рабочая копия / исполнитель | Последняя проверка или блокер |
 |---|---|---|---|---|
-| A | A0 | Очередь | `.worktrees/a` · `PLP-33-shared-contracts` | — |
-| B | B0 | Очередь | `.worktrees/b` · `PLP-35-backend-foundation` | — |
-| C | C0 | Очередь | `.worktrees/c` · `PLP-36-frontend-foundation` | — |
-| D | D0 | Очередь | `.worktrees/d` · `PLP-37-matching-engine` | — |
+| A | A1 | Проверка | `.worktrees/a` · `PLP-34-database-schema` | A0 принято · [контракты](stage0-contracts.md), 5 тестов shared, проверены оба примера JSON |
+| B | B1 | Проверка | `.worktrees/b` · `PLP-39-communities-channels` | B0 принято · [права и переходы](../packages/backend/src/modules/booking/README.md), 27 тестов backend |
+| C | C1 | Проверка | `.worktrees/c` · `PLP-40-home-feed` | C0 принято · [демо](../packages/frontend/src/Preview.tsx), браузер 360 и 1280 px |
+| D | D1 | Проверка | `.worktrees/d` · `PLP-37-matching-engine` | D0 принято · [отчёт](verification/prototype-baseline.md), 32 проверки и 18 тестов прототипа |
+
+Этап 0 интегрирован в `develop` через PR [№6](https://github.com/belozov/peer-learning-platform/pull/6), [№7](https://github.com/belozov/peer-learning-platform/pull/7), [№8](https://github.com/belozov/peer-learning-platform/pull/8) и [№9](https://github.com/belozov/peer-learning-platform/pull/9). Ветки этапа 1 стартовали с `7419187`. C1 также охватывает формы PLP-41.
+
+Общая сборка от `d3fec69` прошла `npm run typecheck`, `npm test`, `npm run test:prototype`, `node --test tests/study/prototype-baseline.test.mjs` и `npm run build`. В Edge проверены обе главные страницы, загрузка и ошибка, вступление во Flutter, переход к объявлениям, отклик, его состояние в профиле, отписка и экран занятий. Демо работает в памяти при запуске `npm run dev:frontend`. Проверка с API и PostgreSQL предстоит отдельно.
+
+Локальная проверка этапа 1 в `.worktrees/stage1` до коммитов и слияния
+
+- A1 — [инструкция PostgreSQL](../packages/backend/db/README.md). Временная БД PostgreSQL 16, два запуска CLI применили 1 и 0 миграций. `npm run test:db` проверил фикстуры, откат и порядок блокировки с двух соединений.
+- B1 — [маршруты](../packages/backend/src/modules/communities/README.md) проверены через тестовое хранилище. Подключение к основному приложению и постоянное хранение предстоят отдельно.
+- C1 — проверены демовход, возраст, сохранение ввода при ошибке, поиск, подписка и выход с клавиатуры, профиль и доступность на 360 и 1280 px. Четыре теста времени через `npx vitest run packages/frontend/tests`. Пароли и серверные сессии не используются.
+- D1 — [расчёт и анализ весов](verification/matching-engine.md). После сборки shared выполнить `node --test tests/study/prototype-baseline.test.mjs tests/study/matching-parity.test.mjs`. Правила отбора доступны отдельно от клиентского демо.
+
+Ссылки на результаты разных ролей до слияния открываются из общей локальной копии. Задачи YouTrack, включающие следующие этапы, остаются в работе.
 
 ### Общие решения, которые A фиксирует до интеграции
 
